@@ -10,7 +10,7 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import { tagMappingService } from "@/api/services/tagMapping";
-import type { TagMapping } from "@/api/types/tagMapping";
+import type { PumpMappings, TagMapping } from "@/api/types/tagMapping";
 import GlobalMappingSection from "./components/GlobalMappingSection";
 import { showToast } from "@/components/ToasterCustom";
 import EquipmentPowerParametersSection from "./components/EquipmentPowerParametersSection";
@@ -19,8 +19,23 @@ import useOpenDialog from "@/hooks/useOpenDialog";
 import PhysicalUnitAndSystemBoundarySettingDialog from "./components/PhysicalUnitAndSystemBoundarySettingDialog";
 import InstructionInfo from "@/components/InstructionInfo";
 
+const getPumpMappings = (data: TagMapping): PumpMappings => ({
+    chp: data.pump_mappings?.chp ?? data.chp_mappings ?? [],
+    zp: data.pump_mappings?.zp ?? data.zp_mappings ?? [],
+    cwp: data.pump_mappings?.cwp ?? data.cwp_mappings ?? [],
+    ct: data.pump_mappings?.ct ?? data.ct_mappings ?? [],
+});
+
 export const DataCleaningPage = () => {
     const { t } = useTranslation();
+    const autoSavingIndicator = (
+        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+            <CircularProgress size={16} aria-hidden="true" sx={{
+                color: "grey.300"
+            }} />
+            {t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.auto_saving")}
+        </Box>
+    );
     const { open, openDialog, closeDialog } = useOpenDialog({ physicalUnitAndBoundary: false });
     const [isSectionOpen, setIsSectionOpen] = useState<Record<string, boolean>>({
         environmentAndLoadParameters: false,
@@ -30,6 +45,8 @@ export const DataCleaningPage = () => {
 
     });
     const [tagMappingData, setTagMappingData] = useState<TagMapping | null>(null);
+    const [failedPowerCells, setFailedPowerCells] = useState<string[]>([]);
+    const equipmentPowerSaveError = failedPowerCells.length > 0;
     const [contentChanged, setContentChanged] = useState<Record<string, boolean>>({
         environmentAndLoadParameters: false,
         chillerSensorMappingAndBoundaryConditions: false,
@@ -313,7 +330,7 @@ export const DataCleaningPage = () => {
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                         <Typography sx={{ fontSize: 14, color: "grey.300", lineHeight: 1 }}>
                             {!isLoading("ChillerMapping") && error && t("dataCleaning.error")}
-                            {isLoading("ChillerMapping") && t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.auto_saving")}
+                            {isLoading("ChillerMapping") && autoSavingIndicator}
                         </Typography>
                         {isSectionOpen.chillerSensorMappingAndBoundaryConditions ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>
@@ -388,8 +405,17 @@ export const DataCleaningPage = () => {
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Typography sx={{ fontSize: 14, color: "grey.300", lineHeight: 1 }}>
-                            {isLoading("EquipmentPowerParameters") && t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.auto_saving")}
+                        <Typography
+                            role={!isLoading("EquipmentPowerParameters") && equipmentPowerSaveError ? "alert" : undefined}
+                            sx={{
+                                fontSize: 14,
+                                color: !isLoading("EquipmentPowerParameters") && equipmentPowerSaveError ? "error.main" : "grey.300",
+                                lineHeight: 1,
+                            }}
+                        >
+                            {isLoading("EquipmentPowerParameters")
+                                ? autoSavingIndicator
+                                : equipmentPowerSaveError && t("dataCleaning.error")}
                         </Typography>
                         {isSectionOpen.equipmentPowerParameters ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>
@@ -410,17 +436,32 @@ export const DataCleaningPage = () => {
                     <Divider />
                     <Box sx={{ p: 1.5, flex: 1, minHeight: 0, width: "100%", minWidth: 0, overflow: "auto", overscrollBehavior: "contain" }}>
                         <EquipmentPowerParametersSection
-                            pumpMappings={tagMappingData?.pump_mappings}
+                            pumpMappings={tagMappingData ? getPumpMappings(tagMappingData) : undefined}
                             tags={tagMappingData?.available_tags ?? []}
-                            onMappingsChange={(pumpMappings) => {
+                            onMappingsChange={(pumpMappings, category, cellId) => {
                                 setTagMappingData((previous) => previous
-                                    ? { ...previous, pump_mappings: pumpMappings }
+                                    ? {
+                                        ...previous,
+                                        [`${category}_mappings`]: pumpMappings[category],
+                                        pump_mappings: { ...getPumpMappings(previous), [category]: pumpMappings[category] },
+                                    }
                                     : previous);
+                                setFailedPowerCells((previous) => previous.filter((failedCell) => failedCell !== cellId));
                                 setContentChangedForSection("equipmentPowerParameters", true);
                             }}
                             onLoading={(loading) => {
-                                loading ? startLoading("EquipmentPowerParameters") : stopLoading("EquipmentPowerParameters");
+                                if (loading) startLoading("EquipmentPowerParameters");
+                                else stopLoading("EquipmentPowerParameters");
                             }}
+                            onSaveError={(error, cellId) => {
+                                setFailedPowerCells((previous) =>
+                                    previous.includes(cellId) ? previous : [...previous, cellId]);
+                                const message = t("dataCleaning.error");
+                                const detail = error instanceof Error ? error.message : "";
+                                showToast(detail && detail !== message ? `${message}: ${detail}` : message, "error");
+                            }}
+                            failedCells={failedPowerCells}
+                            loading={isLoading("EquipmentPowerParameters")}
                         />
                     </Box>
                 </Collapse>
@@ -462,7 +503,7 @@ export const DataCleaningPage = () => {
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                         <Typography sx={{ fontSize: 14, color: "grey.300", lineHeight: 1 }}>
-                            {isLoading("LoadMapping") && t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.auto_saving")}
+                            {isLoading("LoadMapping") && autoSavingIndicator}
                         </Typography>
                         {isSectionOpen.loadSideSensorMapping ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>

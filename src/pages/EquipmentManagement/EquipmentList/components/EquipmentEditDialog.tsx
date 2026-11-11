@@ -28,7 +28,8 @@ import TitleText from "@/components/TitleText";
 import IplvNplvDataField from "./IplvNplvDataField";
 import {
     getInitialSpecs,
-    isFieldReadonly,
+    isDesignApproachTemp,
+    // isFieldReadonly,
     isRequiredFieldEmpty,
     normalizeFieldValue,
 } from "./FieldException";
@@ -36,8 +37,9 @@ import { convertUnitValue, getTargetUnit } from "./UnitTransfer";
 import toasterWording from "@/settings/toasterWording";
 import { showToast } from "@/components/ToasterCustom";
 import { recalculateEquipmentSpecs } from "../helpers/calculations";
+import { roundIplvNplvData } from "../helpers/iplvNplv";
 import { validateEquipmentField } from "../helpers/validations";
-import { formatOneDecimal, formatThreeDecimals, getEquipmentDecimalPlaces, normalizeEquipmentDecimalInput } from "../helpers/formatDecimal";
+import { formatOneDecimal, formatThreeDecimals, getEquipmentDecimalPlaces, normalizeEquipmentDecimalInput, roundEquipmentSpecs } from "../helpers/formatDecimal";
 
 
 interface EquipmentEditDialogProps {
@@ -91,20 +93,34 @@ const EquipmentEditDialog = ({
 
         setEquipmentName(equipment?.equipment_name ?? "");
         setRemarks(equipment?.remarks ?? "");
-        setSpecs(recalculateEquipmentSpecs(getInitialSpecs(category, equipment, exceptionFields)));
+        const initialSpecs = roundEquipmentSpecs(
+            getInitialSpecs(category, equipment, exceptionFields),
+            category?.fields,
+        );
+        if ("iplv_nplv_data" in initialSpecs) {
+            initialSpecs.iplv_nplv_data = roundIplvNplvData(initialSpecs.iplv_nplv_data);
+        }
+        setSpecs(roundEquipmentSpecs(
+            recalculateEquipmentSpecs(initialSpecs, category?.equipment_type),
+            category?.fields,
+        ));
         // setErrorMessage("");
 
     }, [open, equipment, category]);
 
     const isReadOnly = (field: EquipmentField) =>
-        submitting || (field.key !== "chw_flow_lpm" && (field.readonly || isFieldReadonly(field)));
+        submitting || (field.key !== "chw_flow_lpm" && field.readonly) || isDesignApproachTemp(field);
 
     const handleClose = () => {
         if (!submitting) onClose();
     };
 
     const handleSpecChange = (key: string, value: unknown) => {
-        setSpecs((previous) => recalculateEquipmentSpecs({ ...previous, [key]: value }, key));
+        setSpecs((previous) => recalculateEquipmentSpecs(
+            { ...previous, [key]: value },
+            category?.equipment_type,
+            key,
+        ));
     };
 
     const handleSubmit = async () => {
@@ -121,8 +137,7 @@ const EquipmentEditDialog = ({
                 equipment_name: equipmentName.trim(),
                 remarks: remarks.trim(),
                 specs: category.fields.reduce<Record<string, unknown>>((values, field) => {
-                    const normalizedValue = normalizeFieldValue(field, specs[field.key]);
-                    if (field.key === "iplv_nplv_mode" && normalizedValue === null) return values;
+                    const normalizedValue = normalizeFieldValue(field, specs[field.key], specs.iplv_nplv_mode);
 
                     const fieldUnits = getFieldUnits(field);
                     const selectedUnit = String(
@@ -308,7 +323,6 @@ const EquipmentEditDialog = ({
                 }}>
                 <TextField
                     autoComplete="off"
-
                     fullWidth
                     required
                     label={label}
@@ -335,7 +349,6 @@ const EquipmentEditDialog = ({
                 />
                 {fieldUnits && <TextField
                     autoComplete="off"
-
                     fullWidth
                     required
                     select
@@ -391,7 +404,6 @@ const EquipmentEditDialog = ({
                     {category?.fields.map(renderField)}
                     <TextField
                         autoComplete="off"
-
                         fullWidth
                         multiline
                         minRows={3}

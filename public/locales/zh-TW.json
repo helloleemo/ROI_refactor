@@ -1,4 +1,136 @@
 {
+    "simulationResultReport": {
+        "instructions": "說明",
+        "title": "模擬結果報告",
+        "subtitle": "專家系統前期診斷 (Correlation Engine) | 依據資料特徵與物理邊界，為下方模組 A/B/C/D 提供決策依據",
+        "sections": {
+            "diagnostics": "專家系統前期診斷",
+            "summary": "全系統聯動模擬總結",
+            "energyBreakdown": "設備能耗佔比與各別能效（改善前後對比）"
+        },
+        "sectionPlaceholder": "此區塊內容尚未提供。",
+        "fullPlant": {
+            "baselineEnergy": "基準線總耗電",
+            "optimizedEnergy": "模擬最佳化總耗電",
+            "savedEnergy": "全系統節省耗電",
+            "efficiency": "綜合效能",
+            "baselineEfficiency": "基準：{{value}} kW/RT",
+            "rerun": "重新執行全系統模擬",
+            "retry": "重試全系統模擬",
+            "loading": "正在載入全系統模擬結果…",
+            "loadError": "全系統模擬失敗，請重試。",
+            "baselineChart": "系統能耗分佈（改善前）",
+            "optimizedChart": "系統能耗分佈（改善後）",
+            "emptyChart": "目前沒有可繪製的能耗資料。",
+            "deviceMetrics": "各設備詳細指標",
+            "deviceCategory": "設備類別",
+            "baselineKwh": "基準耗電 (kWh)",
+            "optimizedKwh": "模擬耗電 (kWh)",
+            "savedKwh": "節省耗電 (kWh)",
+            "baselineEfficiencyColumn": "基準 kW/RT",
+            "optimizedEfficiencyColumn": "模擬 kW/RT",
+            "savingsRate": "節能率 (%)"
+        },
+        "modules": {
+            "MODULE_A": "模組 A: 動態水力平衡最佳化",
+            "MODULE_B": "模組 B: 冰機群控最佳化",
+            "MODULE_C": "模組 C: 散熱病徵與最佳化",
+            "MODULE_D": "模組 D: 設備健康與容錯防線"
+        },
+        "statuses": {
+            "EXECUTABLE": "可執行",
+            "LOCKED": "操作鎖死",
+            "ABNORMAL": "異常"
+        },
+        "confidence": "診斷信心度",
+        "symptoms": "診斷徵兆",
+        "expandSymptoms": "展開",
+        "collapseSymptoms": "收合",
+        "expandSymptomsLabel": "展開 {{module}} 的診斷徵兆",
+        "collapseSymptomsLabel": "收合 {{module}} 的診斷徵兆",
+        "actions": "建議操作",
+        "loading": "正在載入診斷報告…",
+        "loadError": "診斷報告載入失敗，請重試。",
+        "retry": "重試",
+        "empty": "目前沒有可顯示的診斷結果。",
+        "instruction_info": "檢視設定",
+        "viewResult": "檢視結果",
+        "moduleAResult": {
+            "title": "模擬結果",
+            "view": "檢視結果",
+            "savedEnergy": "預期節省耗電",
+            "savingsRate": "水力系統節能率",
+            "zp": "二次泵系統 (ZP) 效益評估",
+            "chp": "一次泵系統 (CHP) 效益評估",
+            "overall": "水泵系統總結 (Overall)",
+            "metric": "評估指標",
+            "baseline": "改善前（現況）",
+            "optimized": "改善後（最佳化）",
+            "description": "物理意義與說明",
+            "controlLogic": "詳細控制邏輯",
+            "notes": "註"
+        },
+        "moduleBResult": {
+            "title": "模擬結果",
+            "savedEnergy": "預期冰機節省耗電",
+            "savingsRate": "冰機系統節能率",
+            "chiller": "冰機群控 (Chiller) 效益評估",
+            "metric": "評估指標",
+            "baseline": "基準操作（Baseline）",
+            "optimized": "最佳化後（Optimized）",
+            "description": "說明",
+            "controlLogic": "詳細控制邏輯",
+            "notes": "註",
+            "statusNotice": "模組 B 未產生正常模擬結果（狀態：{{status}}）。"
+        },
+        "moduleCResult": {
+            "title": "模擬結果",
+            "savedEnergy": "預期淨節省耗電",
+            "savingsRate": "散熱系統節能率",
+            "statusNotice": "模組 C 未產生正常模擬結果（狀態：{{status}}）。"
+        },
+        "moduleDialogs": {
+            "run": "執行模擬",
+            "runFailed": "模擬執行失敗，請重試。",
+            "A": {
+                "vpf_mode": "系統架構",
+                "vpf_modes": {
+                    "SECONDARY_VPF": "單純二次變流量",
+                    "PRIMARY_SECONDARY_VPF": "一/二次雙變頻流量"
+                },
+                "pump_affinity_exponent": "水泵相似定律指數",
+                "pump_affinity_exponent_info": "實務上受閥件與管路阻力影響，預設為務實的 2.7 次方。",
+                "min_frequency_hz": "最低運轉頻率",
+                "min_frequency_hz_info": "預防末端斷水，強制鎖死最低 50% (30Hz)。",
+                "target_delta_t": "目標溫差",
+                "target_delta_t_info": "越激進 (較高) 的溫差設定會迫使系統降下更多流量，從而解鎖更省電的主機組合；但須注意末端冷房能力是否充足。預設為設計溫差的 90%。",
+                "soo_a9": "SOO A9"
+            },
+            "B": {
+                "optimal_staging": "冰機台數切換最佳化",
+                "asymmetric_dispatch": "啟用非對稱負載分配",
+                "asym_method": "非對稱負載分配",
+                "asym_methods": {
+                    "temperature": "透過調整冰水出水溫度設定",
+                    "flow": "透過變動一次側冰水流量"
+                },
+                "sweet_spot_band": "群控甜蜜區間 (Target Sweet Spot Band %)",
+                "chwst_reset": "冰水出水溫度重置",
+                "chwst_reset_unavailable": "啟用非對稱負載分配時，無法使用冰水出水溫度重置。",
+                "chwst_reset_deg": "動態提溫上限 (°C)"
+            },
+            "C": {
+                "cwst_reset": "冷卻水出水溫度重設",
+                "ct_fan_vfd": "冷卻水塔風扇變頻",
+                "cwp_vpf": "冷卻水泵變流量",
+                "affinity_exponent": "風扇/水泵相似定律指數"
+            },
+            "D": {
+                "loading": "正在載入設備健康與容錯資訊…",
+                "loadFailed": "設備健康與容錯資訊載入失敗，請關閉後重試。"
+            }
+        }
+    },
     "common": {
         "yes": "是",
         "no": "否",
@@ -72,7 +204,9 @@
             "project_delete": "專案刪除失敗",
             "project_duplicate": "專案複製失敗",
             "project_upload": "專案上傳失敗"
-        }
+        },
+        "info": {},
+        "warning": {}
     },
     "sidebarMenu": {
         "overview": {
@@ -293,6 +427,28 @@
         "template_point_1": "首行為時間欄位，請保留 time 欄，及底下時間格式，其他欄位則各對應一個設備點位。",
         "template_point_2": "每列填入一個時間；同一列的其他欄位填入該時間點對應的點位數值。",
         "template_point_3": "請使用一致的時間間隔，並確認時間格式有效且由早到晚排列。",
+        "template_example_title": "CSV 格式範例",
+        "template_requirements_title": "上傳檔案規範",
+        "template_requirements": {
+            "format": {
+                "title": "格式與大小",
+                "file_type": "僅支援 <code>.csv</code> 格式（編碼建議使用 <code>UTF-8</code>）。",
+                "unique_name": "同一專案內，檔名不可重複。"
+            },
+            "structure": {
+                "title": "欄位與結構要求",
+                "time_column": "<b>時間欄位：</b>必須包含名稱為 <code>time</code> 的欄位（不分大小寫）。",
+                "tag_column": "<b>數據欄位：</b>除了 <code>time</code> 之外，至少需有一個數值感測欄位 (Tag)。",
+                "minimum_rows": "<b>資料筆數：</b>有效資料需至少 <b>10 筆</b>。"
+            },
+            "quality": {
+                "title": "資料品質要求",
+                "time_format": "<b>時間格式：</b>請使用標準日期時間格式（例：<code>2025-01-01 00:00:00</code>），不支援累積秒數等純數值格式。",
+                "time_missing": "<b>時間缺失率：</b><code>time</code> 欄位空值率不得超過 <b>5%</b>。",
+                "data_missing": "<b>數據缺失率：</b>單一欄位缺失／空值率不得超過 <b>50%</b>，且不可有完全為空的欄位。",
+                "numeric_type": "<b>數據型態：</b>各 Tag 欄位數值需為數值型態（整數或浮點數）。"
+            }
+        },
         "tags": "標籤",
         "description": "尚未上傳檔案",
         "basic_info": "基本資訊",
@@ -453,6 +609,7 @@
         }
     },
     "data_quality_and_steady_state_report": {
+        "instruction_info": "檢視設定",
         "title": "資料品質與穩態篩選報告",
         "total_raw_rows": "總資料筆數",
         "running_rows": "系統運轉筆數",
@@ -477,6 +634,47 @@
         "equipment": "設備名稱",
         "percentage": "耗能占比",
         "pie_chart": "耗能占比",
-        "refresh": "重新整理"
+        "refresh": "重新整理",
+        "load_failed": "無法載入報告，請重新整理。",
+        "retry": "重試",
+        "info": {
+            "total_kwh": "所有設備之耗電量加總，乘上資料取樣時間間隔。",
+            "total_rth": "依據系統冰水溫差與總流量計算之總負載(冷凍噸)，乘上資料取樣時間間隔。",
+            "avg_kw_rt": "總耗電量(kWh)除以總負載(RTh)。數值越低代表系統越節能。",
+            "avg_plr": "運轉期間之平均系統負載 (728.7 RT) 除以 系統總設計冷量 (3800.0 RT)",
+            "avg_chw_dt": "額定溫差 7.0 °C。冰機運轉時，冰水回水與出水的平均溫差。",
+            "avg_cw_dt": "額定溫差 7.0 °C。冰機運轉時，冷卻水回水與出水的平均溫差。"
+        },
+        "instruction": {
+            "title": "資料清洗機制說明",
+            "intro": "為確保基準線 (Baseline) 具備實務公信力，系統已自動執行以下 IPMVP 清洗機制：",
+            "separator": "：",
+            "rules": {
+                "negative_delta_t": {
+                    "title": "修正負溫差",
+                    "description": "回水低於出水溫度 (<code>CHRT − CHST &lt; 0</code>) 時，屬感測器公差，冷能 (RT) 強制歸零。"
+                },
+                "standby_cooling": {
+                    "title": "剔除待機冷能",
+                    "description": "單台冰機耗電低於單機額定 10% 時，視為該台冰機待機，將該管路產生的假性冷能 (Phantom RT) 歸零，還原真實效能。"
+                },
+                "abnormal_data": {
+                    "title": "排除異常數據",
+                    "description": "冷能與耗電若超過設計規格 110%，視為傳輸異常，直接剔除。"
+                },
+                "extreme_values": {
+                    "title": "收斂極端值",
+                    "description": "剔除系統效能 (<code>kW/RT</code>) 頭尾各 2.5% 的極端雜訊，避免模型失真。"
+                },
+                "standby_energy": {
+                    "title": "凸顯待機無效耗能",
+                    "description": "在加總計算時，<b>總耗電 (kWh)</b> 會保留全時段數據（包含設備未關機的待機耗電），而 <b>總冷能 (RTh)</b> 僅計入有效運轉。這能確保基準線忠實反映出現況的浪費。"
+                },
+                "heat_balance": {
+                    "title": "熱平衡檢核 (選配)",
+                    "description": "剔除水側與氣側熱平衡誤差大於容許值 (預設 <code>±20%</code>) 的失效資料。"
+                }
+            }
+        }
     }
 }

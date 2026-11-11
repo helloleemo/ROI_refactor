@@ -1,5 +1,8 @@
 import { API_ENDPOINTS, GET, POST } from "../base"
-import type { ExportDiagnosticsResponse, SimulationModuleARequest, SimulationModuleBRequest, SimulationModuleResponse } from "../types/simulationDiagnostics"
+import type {
+    ExportDiagnosticsResponse, FullPlantResponse, SimulationModuleARequest,
+    SimulationModuleBRequest, SimulationModuleBResponse, SimulationModuleCRequest, SimulationModuleCResponse, SimulationModuleDResponse, SimulationModuleResponse
+} from "../types/simulationDiagnostics"
 
 
 export const simulationDiagnosticsService = {
@@ -15,10 +18,26 @@ export const simulationDiagnosticsService = {
         })
     },
     moduleB: async (body: SimulationModuleBRequest) => {
-        return POST<SimulationModuleResponse>({
+        return POST<SimulationModuleBResponse>({
             endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.MODULE_B,
             body: body
         })
     },
+    moduleC: async (body: SimulationModuleCRequest) => {
+        return POST<SimulationModuleCResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.MODULE_C,
+            body: body
+        })
+    },
+    moduleD: async () => {
+        return GET<SimulationModuleDResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.MODULE_D
+        })
+    },
+    fullPlant: async () => {
+        return POST<FullPlantResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.FULL_PLANT
+        })
+    }
 
 }

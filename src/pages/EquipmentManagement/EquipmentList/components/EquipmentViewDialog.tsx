@@ -14,9 +14,11 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import TitleText from "@/components/TitleText";
-import type { EquipmentCategory, EquipementResponse } from "@/api/types/equipment";
+import type { EquipmentCategory, EquipmentField, EquipementResponse } from "@/api/types/equipment";
 import IplvNplvDataField from "./IplvNplvDataField";
 import BooleanChip from "@/components/BooleanChip";
+import { formatOneDecimal, formatThreeDecimals, getEquipmentDecimalPlaces } from "../helpers/formatDecimal";
+import { getModesWithData, roundIplvNplvData } from "../helpers/iplvNplv";
 
 interface EquipmentViewDialogProps {
     open: boolean;
@@ -25,7 +27,8 @@ interface EquipmentViewDialogProps {
     onClose: () => void;
 }
 
-const getDisplayValue = (value: unknown): ReactNode => {
+const getDisplayValue = (value: unknown, field: EquipmentField): ReactNode => {
+    if (field.key === "iplv_nplv_data") value = roundIplvNplvData(value);
     if (value === null || value === undefined || value === "") return "-";
     if (typeof value === "boolean") return <BooleanChip value={value} />;
     if (Array.isArray(value)) {
@@ -40,6 +43,11 @@ const getDisplayValue = (value: unknown): ReactNode => {
                 return `${row.load_ratio ?? "-"} | ${row.cw_temp_in ?? "-"} °C | ${row.kw_per_rt ?? "-"} kW/RT`;
             })
             .join("\n");
+    }
+    if (!field.options?.length && ["number", "integer", "float"].includes(field.field_type.toLowerCase())) {
+        return getEquipmentDecimalPlaces(field.key) === 3
+            ? formatThreeDecimals(value)
+            : formatOneDecimal(value);
     }
     return String(value);
 };
@@ -65,6 +73,10 @@ const EquipmentViewDialog = ({
     onClose,
 }: EquipmentViewDialogProps) => {
     const { t } = useTranslation();
+    const selectedModes = getModesWithData(
+        equipment?.specs.iplv_nplv_data,
+        equipment?.specs.iplv_nplv_mode ?? ["IPLV", "NPLV"],
+    );
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -89,7 +101,7 @@ const EquipmentViewDialog = ({
                 <Divider />
                 {category?.fields.map((field) => (
                     <Box key={field.key}>
-                        {field.key === "iplv_nplv_data" && equipment?.specs.iplv_nplv_mode !== null ? (
+                        {field.key === "iplv_nplv_data" && selectedModes.length > 0 ? (
                             <Box sx={{ py: 1 }}>
                                 <Typography variant="body2" color="text.primary" sx={{ mb: 1 }}>
                                     {t(`equipment-list.fields${category.equipment_type}.${field.key}`, {
@@ -97,8 +109,8 @@ const EquipmentViewDialog = ({
                                     })}
                                 </Typography>
                                 <IplvNplvDataField
-                                    value={equipment?.specs[field.key]}
-                                    mode={equipment?.specs.iplv_nplv_mode}
+                                    value={roundIplvNplvData(equipment?.specs[field.key])}
+                                    mode={selectedModes}
                                     disabled
                                     onChange={() => undefined}
                                 />
@@ -108,7 +120,11 @@ const EquipmentViewDialog = ({
                                 label={t(`equipment-list.fields${category.equipment_type}.${field.key}`, {
                                     defaultValue: field.label,
                                 })}
-                                value={getDisplayValue(equipment?.specs[field.key])}
+                                value={field.key === "iplv_nplv_mode"
+                                    ? selectedModes.join(", ") || "-"
+                                    : field.key === "iplv_nplv_data"
+                                        ? "-"
+                                        : getDisplayValue(equipment?.specs[field.key], field)}
                             />
                         )}
 

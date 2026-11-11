@@ -89,26 +89,69 @@ const EquipmentListPage = () => {
         }
     }
 
-    const handleApproachTempChange = (value: number) => {
+    const handleApproachTempChange = async (value: number) => {
         const newApproachTemp = value;
         setApproachTemp(newApproachTemp);
-        setExceptionFields(prev => ({ ...prev, design_approach_temp: newApproachTemp }));
+        setExceptionFields(prev => ({
+            ...prev,
+            design_approach_temp: newApproachTemp
+        }));
+
         // equipmentService.updateApproachTemp({ design_approach_temp: newApproachTemp }).catch(error => {
         //     console.error("Failed to update approach temp:", error);
         // });
 
-        if (!newApproachTemp) return;
-
         const updateApproachTemp = async () => {
-            try {
-                await equipmentService.updateApproachTemp({ design_approach_temp: newApproachTemp });
-                showToast(t(toasterWording.success.approach_temp_updated), "success");
-            } catch (error) {
-                console.error("Failed to update approach temp:", error);
-                showToast(`${t(toasterWording.error.approach_temp_updated)}: ${error}`, "error");
-            }
+            await equipmentService.updateApproachTemp({ design_approach_temp: newApproachTemp });
         };
-        updateApproachTemp();
+
+        const updateAllEquipmentTemp = async () => {
+            const allEquipmentData = equipmentList;
+            console.log("allEquipmentData", allEquipmentData)
+
+            const errors: unknown[] = [];
+            for (const equipment of allEquipmentData) {
+                try {
+                    await equipmentService.update({
+                        id: equipment.id,
+                        equipment_type: equipment.equipment_type,
+                        equipment_name: equipment.equipment_name,
+                        remarks: equipment.remarks,
+                        specs: {
+                            ...equipment.specs,
+                            design_approach_temp: newApproachTemp,
+                            design_wet_bulb_temp: (equipment.specs.design_temp_out - newApproachTemp),
+                        }
+                    });
+                } catch (error) {
+                    console.error("Failed to update equipment temp:", error);
+                    errors.push(error);
+                }
+            }
+            if (errors.length > 0) throw errors[0];
+
+            // try {
+            //     await equipmentService.update({
+
+            //     })
+            // } catch (error) {
+            //     console.error("Failed to update equipment temp:", error);
+            // }
+
+        };
+
+
+        const results = await Promise.allSettled([updateApproachTemp(), updateAllEquipmentTemp()]);
+        const failed = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
+
+        await getEquipmentData(selectedCategory);
+
+        if (failed) {
+            console.error("Failed to update approach temp:", failed.reason);
+            showToast(`${t(toasterWording.error.approach_temp_updated)}: ${failed.reason}`, "error");
+        } else {
+            showToast(t(toasterWording.success.approach_temp_updated), "success");
+        }
     };
 
     const handleCopy = async (equipment: EquipementResponse) => {
@@ -141,12 +184,6 @@ const EquipmentListPage = () => {
     //     getEquipmentData("1");
     //     getApproachTemp();
     // }, []);
-
-    useEffect(() => {
-        if (selectedCategory === "5") {
-            getEquipmentData("5");
-        }
-    }, [approachTemp]);
 
 
     return (
@@ -193,8 +230,6 @@ const EquipmentListPage = () => {
                         onClick={() => openDialog("add")}
                         disabled={!selectedCategoryData || loading}
                         startIcon={loading ? <CircularProgress size={16} color="inherit" /> : undefined}
-
-
                     >
                         + {t("equipment-list.add")}
                     </Button>
@@ -235,6 +270,7 @@ const EquipmentListPage = () => {
                     onDeleted={() => getEquipmentData(selectedCategory)}
                 />
             </Box>
+
             <EquipmentAddDialog
                 units={units}
                 exceptionFields={exceptionFields}
@@ -245,12 +281,15 @@ const EquipmentListPage = () => {
                 }}
                 onSuccess={() => getEquipmentData(selectedCategory)}
             />
+
             <SetApproachTempDialog
                 open={open.setApproachTemp}
                 value={approachTemp}
                 onClose={() => closeDialog("setApproachTemp")}
                 onConfirm={(value) => handleApproachTempChange(value)}
+
             />
+
             <EquipmentViewDialog
                 open={open.view}
                 equipment={selectedEquipment}
@@ -262,6 +301,7 @@ const EquipmentListPage = () => {
                     setSelectedEquipment(null);
                 }}
             />
+
             <EquipmentEditDialog
                 open={open.edit}
                 equipment={selectedEquipment}
@@ -276,6 +316,7 @@ const EquipmentListPage = () => {
                 onSuccess={() => getEquipmentData(selectedCategory)}
             />
         </SectionLayout>
+
 
     );
 };

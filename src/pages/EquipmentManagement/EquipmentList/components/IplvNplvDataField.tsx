@@ -15,6 +15,8 @@ const IplvNplvDataField = ({ value, disabled, mode, onChange }: IplvNplvDataFiel
     const selectedModes = getSelectedModes(mode);
 
     if (selectedModes.length === 0) return null;
+    // if (value)
+    console.log("value", value)
 
 
     return (

@@ -45,7 +45,9 @@ const ParamSettingsDialog = ({
     };
 
     return (
-        <Dialog open={open} onClose={() => !isSaving && onClose()} maxWidth="sm" fullWidth>
+        <Dialog open={open}
+            onClose={() => !isSaving && onClose()}
+            maxWidth="sm" fullWidth>
             <DialogTitle>{t("mAndVBaseline.param_settings_title")}</DialogTitle>
             <DialogContent>
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
@@ -79,7 +81,10 @@ const ParamSettingsDialog = ({
                         fullWidth
                         label={t("mAndVBaseline.y")}
                         value={params.y}
-                        onChange={(e) => setParams((prev) => ({ ...prev, y: e.target.value as TrainYType }))}
+                        onChange={(e) => setParams((prev) => ({
+                            ...prev,
+                            y: e.target.value as TrainYType
+                        }))}
                         disabled={isSaving}
                     >
                         {Y_OPTIONS.map((v) => (

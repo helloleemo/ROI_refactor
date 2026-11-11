@@ -1,5 +1,5 @@
 import SectionLayout from "@/components/gridLayout/SectionLayout";
-import { Box, Button, Chip, CircularProgress, Collapse, Divider, Paper, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, CircularProgress, Collapse, Divider, Paper, Typography } from "@mui/material";
 import MetricCards, { type MetricItem } from "@/components/MetricCards";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
@@ -10,14 +10,16 @@ import { useState, useEffect, type ReactNode } from "react";
 import { PieChart } from "./components/PieChart";
 import { tagMappingService } from "@/api/services/tagMapping";
 import type { CalculateLoad } from "@/api/types/tagMapping";
-import useLoading from "@/hooks/useLoading";
+import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
+import useOpenDialog from "@/hooks/useOpenDialog";
+import DataCleaningInstructionDialog from "./components/DataCleaningInstructionDialog";
+
 
 interface ReportSectionProps {
     title: string;
     children: ReactNode;
     action?: ReactNode;
 }
-
 
 
 const ReportSection = ({ title, children, action }: ReportSectionProps) => {
@@ -81,28 +83,28 @@ const DataQualityAndSteadyStateReportPage = () => {
     const { t, i18n } = useTranslation();
     // const reportData = mockData.data;
     const [reportData, setReportData] = useState<CalculateLoad>();
-    const {
-        startLoading,
-        stopLoading,
-        isLoading,
-    } = useLoading();
-
-
+    const [reportStatus, setReportStatus] = useState<"loading" | "ready" | "error">("loading");
+    const { open, closeDialog, openDialog } = useOpenDialog({
+        instruction: false
+    })
 
     const loadReport = async () => {
-        const data = await tagMappingService.calculate();
-        setReportData(data);
-        console.log(data);
-        stopLoading("loadReport");
+        try {
+            const data = await tagMappingService.calculate();
+            setReportData(data);
+            setReportStatus("ready");
+        } catch (error) {
+            console.error("Failed to load data quality report", error);
+            setReportStatus("error");
+        }
     }
 
     const handleRefresh = () => {
-        startLoading("loadReport");
+        setReportStatus("loading");
         void loadReport();
     }
 
     useEffect(() => {
-        startLoading("loadReport");
         void loadReport();
     }, []);
 
@@ -183,22 +185,41 @@ const DataQualityAndSteadyStateReportPage = () => {
                     </Typography>
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexShrink: 0 }}>
-                    {reportData && (
-                        <Button
-                            onClick={handleRefresh}
-                            variant="outlined"
-                            size="small"
-                            disabled={isLoading("loadReport")}
-                            startIcon={isLoading("loadReport") ? <CircularProgress size={16} color="inherit" /> : undefined}
-                        >
+                    {
+                        reportStatus === "error" && (
+                            <Typography
+                                sx={{
+                                    color: "error.main",
+                                    fontSize: 14
+                                }}
+                            >{text("load_failed")}</Typography>
+                        )
+                    }
 
-                            {text("refresh")}
-                        </Button>
-                    )}
+                    <Button
+                        onClick={handleRefresh}
+                        variant="outlined"
+                        size="small"
+                        disabled={reportStatus === "loading"}
+                        startIcon={reportStatus === "loading" ? <CircularProgress size={16} color="inherit" /> : undefined}
+                    >
+
+                        {text("refresh")}
+                    </Button>
                 </Box>
 
 
             </Box>
+            {/* {reportStatus === "error" && (
+                <Alert
+                    severity="error"
+                    sx={{ mb: 2 }}
+                    action={<Button color="inherit" size="small" onClick={handleRefresh}>{text("retry")}</Button>}
+                >
+                    {text("load_failed")}
+                </Alert>
+            )} */}
+
             <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden", pr: 1, display: "flex", flexDirection: "column", gap: 0.75 }}>
                 <ReportSection
                     title={text("title")}
@@ -210,16 +231,33 @@ const DataQualityAndSteadyStateReportPage = () => {
                 >
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <Box>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
-                                {text("data_quality")}
-                            </Typography>
-                            <MetricCards items={qualityMetrics} locale={i18n.resolvedLanguage} />
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
+                                    {text("data_quality")}
+                                </Typography>
+                                <Button
+                                    onClick={() => openDialog("instruction")}
+                                    variant="outlined"
+                                    size="small"
+                                    startIcon={<AutoStoriesRoundedIcon />}
+                                >
+
+                                    {t("simulationResultReport.instructions")}
+                                </Button>
+                            </Box>
+                            {(reportStatus !== "error" || reportData) && (
+                                <>
+                                    <MetricCards items={qualityMetrics} locale={i18n.resolvedLanguage} loading={reportStatus === "loading"} />
+                                </>
+                            )}
                         </Box>
                         <Box>
                             <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
                                 {text("system_kpis")}
                             </Typography>
-                            <MetricCards items={systemMetrics} locale={i18n.resolvedLanguage} startIndex={qualityMetrics.length} />
+                            {(reportStatus !== "error" || reportData) && (
+                                <MetricCards items={systemMetrics} locale={i18n.resolvedLanguage} loading={reportStatus === "loading"} startIndex={qualityMetrics.length} />
+                            )}
                         </Box>
                     </Box>
                 </ReportSection>
@@ -237,10 +275,13 @@ const DataQualityAndSteadyStateReportPage = () => {
                             rowHeight={52}
                             sx={{ height: 360, width: "100%", minWidth: 0, flex: 2 }}
                         />
-
                     </Box>
                 </ReportSection>
             </Box>
+            <DataCleaningInstructionDialog
+                open={open.instruction}
+                onClose={() => closeDialog("instruction")}
+            />
         </SectionLayout>
     );
 }

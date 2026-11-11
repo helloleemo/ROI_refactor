@@ -1,11 +1,46 @@
+import { formatThreeDecimals } from "./formatDecimal";
+
 export interface IplvNplvRow {
     load_ratio?: string;
-    cw_temp_in?: number | string;
-    kw_per_rt?: number | string;
+    cw_temp_in?: number | string | null;
+    kw_per_rt?: number | string | null;
 }
 
 export type IplvNplvMode = "IPLV" | "NPLV";
 export type IplvNplvData = Partial<Record<IplvNplvMode, IplvNplvRow[]>>;
+
+const roundModeRows = (rows: unknown): unknown => {
+    if (!Array.isArray(rows)) return rows;
+
+    return rows.map((row: unknown) => {
+        if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+
+        const roundedRow: Record<string, unknown> = { ...row };
+        for (const key of ["cw_temp_in", "kw_per_rt"]) {
+            const value = roundedRow[key];
+            if (
+                (typeof value !== "number" && typeof value !== "string") ||
+                (typeof value === "string" && value.trim() === "") ||
+                !Number.isFinite(Number(value))
+            ) continue;
+
+            const roundedValue = formatThreeDecimals(value);
+            roundedRow[key] = typeof value === "string" ? String(roundedValue) : roundedValue;
+        }
+        return roundedRow;
+    });
+};
+
+export const roundIplvNplvData = (value: unknown): unknown => {
+    if (Array.isArray(value)) return roundModeRows(value);
+    if (!value || typeof value !== "object") return value;
+
+    const roundedData: Record<string, unknown> = { ...value };
+    for (const mode of ["IPLV", "NPLV"]) {
+        if (Object.hasOwn(roundedData, mode)) roundedData[mode] = roundModeRows(roundedData[mode]);
+    }
+    return roundedData;
+};
 
 export const getSelectedModes = (mode: unknown): IplvNplvMode[] => {
     const values = (Array.isArray(mode) ? mode : mode ? [mode] : [])
@@ -28,6 +63,18 @@ export const getModeRows = (value: unknown, mode: IplvNplvMode): IplvNplvRow[] =
         kw_per_rt: "",
     }));
 };
+
+export const getModesWithData = (
+    value: unknown,
+    mode: unknown = ["IPLV", "NPLV"],
+): IplvNplvMode[] =>
+    getSelectedModes(mode).filter((selectedMode) =>
+        getModeRows(value, selectedMode).some(({ kw_per_rt }) =>
+            (typeof kw_per_rt === "number" || typeof kw_per_rt === "string") &&
+            String(kw_per_rt).trim() !== "" &&
+            Number.isFinite(Number(kw_per_rt)),
+        ),
+    );
 
 export const updateModeCell = (
     value: unknown,

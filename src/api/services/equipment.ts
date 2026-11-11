@@ -21,7 +21,7 @@ const equipmentService = {
         })
     },
     update: async (body: EquipmentUpdateRequest) => {
-        return PUT<{ id: CommonIdType }>({
+        return PUT<{ id?: CommonIdType }>({
             endpoint: API_ENDPOINTS.EQUIPMENT.UPDATE,
             body: body
         })

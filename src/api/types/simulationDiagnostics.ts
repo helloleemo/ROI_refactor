@@ -27,13 +27,13 @@ export type SimulationModuleBRequest = {
     asymmetric_dispatch: boolean,
     asym_method: string, // 非對稱機制: temperature (出水溫) 或 flow (一次側流量)
     chwst_reset: boolean,
-    sweet_spot_band: number[],
+    sweet_spot_band: [number, number], // Target PLR range, expressed as percentages (0-100)
     chwst_reset_deg: number
 }
 
 export type SimulationModuleBResponse = {
     status: string,
-    msg: string,
+    msg: string | null,
     chiller_saved_kwh: number,
     savings_pct: number,
     chiller_assessment: AssessmentItem[],
@@ -45,6 +45,13 @@ export type SimulationModuleCRequest = {
     ct_fan_vfd: boolean,
     cwp_vpf: boolean,
     affinity_exponent: number
+}
+
+export type SimulationModuleCResponse = {
+    status: string, // 狀態: normal 或 no_data
+    msg: string | null, // 狀態或阻斷訊息
+    ct_net_saved_kwh: number,
+    savings_pct: number
 }
 
 export type SimulationModuleDResponse = {
@@ -63,7 +70,7 @@ export type SimulationModuleResponse = {
     control_logic: ControlLogicItems
 }
 
-export type FullPlant = {
+export type FullPlantResponse = {
     total_base_kwh: number,
     total_sim_kwh: number,
     total_saved_kwh: number,
@@ -92,23 +99,25 @@ export type FullPlant = {
     }[]
 }
 
-type AssessmentItem = {
+export type AssessmentItem = {
     metric_key: string,
     metric_name: string,
-    baseline_value: number,
+    baseline_value: number | null,
     baseline_display: string,
-    optimized_value: number,
+    optimized_value: number | null,
     optimized_display: string,
-    description: string
+    description: string | null
 }
 
 type SubItem = {
+    index?: number,
     name: string,
     status: string,
-    details: string[]
+    details?: string[],
+    sub_items?: SubItem[]
 }
 
-type ControlLogicItems = {
+export type ControlLogicItems = {
     title: string,
     items: SubItem[],
     notes: string[]

@@ -28,7 +28,8 @@ import TitleText from "@/components/TitleText";
 import IplvNplvDataField from "./IplvNplvDataField";
 import {
     getInitialSpecs,
-    isFieldReadonly,
+    isDesignApproachTemp,
+    // isFieldReadonly,
     isRequiredFieldEmpty,
     normalizeFieldValue,
 } from "./FieldException";
@@ -90,19 +91,17 @@ const EquipmentAddDialog = ({
     // const [errorMessage, setErrorMessage] = useState("");
 
     const isReadOnly = (field: EquipmentField) =>
-        submitting || (field.key !== "chw_flow_lpm" && (field.readonly || isFieldReadonly(field)));
+        submitting || (field.key !== "chw_flow_lpm" && field.readonly) || isDesignApproachTemp(field);
 
     useEffect(() => {
         if (open) {
             setEquipmentName("");
             setRemarks("");
 
-
-
             const initialSpecs = recalculateEquipmentSpecs({
                 ...getInitialSpecs(category, null, exceptionFields),
                 iplv_nplv_mode: [],
-            });
+            }, category?.equipment_type);
 
             setSpecs(initialSpecs);
             // setErrorMessage("");
@@ -114,7 +113,11 @@ const EquipmentAddDialog = ({
     };
 
     const handleSpecChange = (key: string, value: unknown) => {
-        setSpecs((previous) => recalculateEquipmentSpecs({ ...previous, [key]: value }, key));
+        setSpecs((previous) => recalculateEquipmentSpecs(
+            { ...previous, [key]: value },
+            category?.equipment_type,
+            key,
+        ));
     };
 
     const handleSubmit = async () => {
@@ -131,8 +134,7 @@ const EquipmentAddDialog = ({
                 equipment_name: equipmentName.trim(),
                 remarks: remarks.trim(),
                 specs: category.fields.reduce<Record<string, unknown>>((values, field) => {
-                    const normalizedValue = normalizeFieldValue(field, specs[field.key]);
-                    if (field.key === "iplv_nplv_mode" && normalizedValue === null) return values;
+                    const normalizedValue = normalizeFieldValue(field, specs[field.key], specs.iplv_nplv_mode);
 
                     const fieldUnits = getFieldUnits(field);
                     const selectedUnit = String(

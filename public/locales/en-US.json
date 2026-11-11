@@ -1,4 +1,136 @@
 {
+    "simulationResultReport": {
+        "instructions": "Instructions",
+        "title": "Simulation Result Report",
+        "subtitle": "Expert System Pre-Diagnosis (Correlation Engine) | Decision basis for Modules A/B/C/D below, derived from data characteristics and physical boundaries",
+        "sections": {
+            "diagnostics": "Expert System Pre-Diagnosis",
+            "summary": "Full Plant Savings Summary",
+            "energyBreakdown": "Equipment Energy Consumption and Efficiency (Before and After)"
+        },
+        "sectionPlaceholder": "Content for this section is not yet available.",
+        "fullPlant": {
+            "baselineEnergy": "Baseline Total Energy",
+            "optimizedEnergy": "Optimized Total Energy",
+            "savedEnergy": "Full Plant Energy Savings",
+            "efficiency": "Overall Efficiency",
+            "baselineEfficiency": "Baseline: {{value}} kW/RT",
+            "rerun": "Re-run Full Plant Simulation",
+            "retry": "Retry Full Plant Simulation",
+            "loading": "Loading full plant simulation results...",
+            "loadError": "Full plant simulation failed. Please retry.",
+            "baselineChart": "System Energy Distribution (Before)",
+            "optimizedChart": "System Energy Distribution (After)",
+            "emptyChart": "No energy data is available to plot.",
+            "deviceMetrics": "Detailed Equipment Metrics",
+            "deviceCategory": "Equipment Category",
+            "baselineKwh": "Baseline Energy (kWh)",
+            "optimizedKwh": "Simulated Energy (kWh)",
+            "savedKwh": "Energy Savings (kWh)",
+            "baselineEfficiencyColumn": "Baseline kW/RT",
+            "optimizedEfficiencyColumn": "Simulated kW/RT",
+            "savingsRate": "Savings (%)"
+        },
+        "modules": {
+            "MODULE_A": "Module A: Dynamic Hydraulic Balance Optimization",
+            "MODULE_B": "Module B: Chiller Plant Staging Optimization",
+            "MODULE_C": "Module C: Heat Rejection Diagnosis & Optimization",
+            "MODULE_D": "Module D: Equipment Health & Fault Tolerance"
+        },
+        "statuses": {
+            "EXECUTABLE": "Executable",
+            "LOCKED": "Locked",
+            "ABNORMAL": "Abnormal"
+        },
+        "confidence": "Diagnostic confidence",
+        "symptoms": "Diagnostic findings",
+        "expandSymptoms": "Show more",
+        "collapseSymptoms": "Show less",
+        "expandSymptomsLabel": "Show more diagnostic findings for {{module}}",
+        "collapseSymptomsLabel": "Show fewer diagnostic findings for {{module}}",
+        "actions": "Recommended actions",
+        "loading": "Loading diagnostic report...",
+        "loadError": "Unable to load the diagnostic report. Please retry.",
+        "retry": "Retry",
+        "empty": "No diagnostic results are available.",
+        "instruction_info": "Settings",
+        "viewResult": "View Results",
+        "moduleAResult": {
+            "title": "Simulation Results",
+            "view": "View Results",
+            "savedEnergy": "Expected Energy Savings",
+            "savingsRate": "Hydraulic System Energy Saving Rate",
+            "zp": "Secondary Pump System (ZP) Assessment",
+            "chp": "Primary Pump System (CHP) Assessment",
+            "overall": "Pump System Summary (Overall)",
+            "metric": "Metric",
+            "baseline": "Baseline (Current)",
+            "optimized": "Optimized",
+            "description": "Physical Meaning and Description",
+            "controlLogic": "Detailed Control Logic",
+            "notes": "Notes"
+        },
+        "moduleBResult": {
+            "title": "Simulation Results",
+            "savedEnergy": "Expected Chiller Energy Savings",
+            "savingsRate": "Chiller System Energy Saving Rate",
+            "chiller": "Chiller Staging Assessment",
+            "metric": "Metric",
+            "baseline": "Baseline",
+            "optimized": "Optimized",
+            "description": "Description",
+            "controlLogic": "Detailed Control Logic",
+            "notes": "Notes",
+            "statusNotice": "Module B did not produce a normal simulation result (status: {{status}})."
+        },
+        "moduleCResult": {
+            "title": "Simulation Results",
+            "savedEnergy": "Expected Net Energy Savings",
+            "savingsRate": "Heat Rejection Energy Saving Rate",
+            "statusNotice": "Module C did not produce a normal simulation result (status: {{status}})."
+        },
+        "moduleDialogs": {
+            "run": "Run Simulation",
+            "runFailed": "Simulation failed. Please retry.",
+            "A": {
+                "vpf_mode": "System architecture",
+                "vpf_modes": {
+                    "SECONDARY_VPF": "Secondary VPF only",
+                    "PRIMARY_SECONDARY_VPF": "Primary/Secondary VPF"
+                },
+                "pump_affinity_exponent": "Pump affinity exponent",
+                "pump_affinity_exponent_info": "In practice, valve and pipe resistance affect the exponent; a practical default of 2.7 is used.",
+                "min_frequency_hz": "Minimum frequency (Hz)",
+                "min_frequency_hz_info": "A hard minimum of 50% (30 Hz) prevents loss of water flow to terminal units.",
+                "target_delta_t": "Target ΔT (°C)",
+                "target_delta_t_info": "A more aggressive (higher) temperature difference setting forces the system to reduce flow further, enabling more energy-efficient chiller combinations. Ensure that the terminal units can still provide sufficient cooling. The default is 90% of the design temperature difference.",
+                "soo_a9": "SOO A9"
+            },
+            "B": {
+                "optimal_staging": "Optimal staging",
+                "asymmetric_dispatch": "Asymmetric dispatch",
+                "asym_method": "Asymmetric method",
+                "asym_methods": {
+                    "temperature": "Leaving water temperature",
+                    "flow": "Primary flow"
+                },
+                "sweet_spot_band": "Target Sweet Spot Band (%)",
+                "chwst_reset": "CHWST reset",
+                "chwst_reset_unavailable": "CHWST reset is unavailable while asymmetric dispatch is enabled.",
+                "chwst_reset_deg": "CHWST reset amount (°C)"
+            },
+            "C": {
+                "cwst_reset": "CWST reset",
+                "ct_fan_vfd": "Cooling tower fan VFD",
+                "cwp_vpf": "Condenser water pump VPF",
+                "affinity_exponent": "Affinity exponent"
+            },
+            "D": {
+                "loading": "Loading equipment health and fault tolerance information...",
+                "loadFailed": "Unable to load equipment health and fault tolerance information. Close and reopen to retry."
+            }
+        }
+    },
     "common": {
         "yes": "Yes",
         "no": "No",
@@ -295,6 +427,28 @@
         "template_point_1": "The first row contains column headers. Keep the time column and use one column for each equipment tag.",
         "template_point_2": "Enter one timestamp per row in the time column, then place each tag's reading in its matching column.",
         "template_point_3": "Use a consistent time interval and make sure timestamps are valid and ordered from earliest to latest.",
+        "template_example_title": "CSV Format Example",
+        "template_requirements_title": "Upload Requirements",
+        "template_requirements": {
+            "format": {
+                "title": "File Format and Size",
+                "file_type": "Only <code>.csv</code> files are supported; <code>UTF-8</code> encoding is recommended.",
+                "unique_name": "File names must be unique within the same project."
+            },
+            "structure": {
+                "title": "Column and Structure Requirements",
+                "time_column": "<b>Time column:</b> A column named <code>time</code> is required (case-insensitive).",
+                "tag_column": "<b>Data columns:</b> Include at least one numeric sensor column (Tag) in addition to <code>time</code>.",
+                "minimum_rows": "<b>Data rows:</b> At least <b>10 valid records</b> are required."
+            },
+            "quality": {
+                "title": "Data Quality Requirements",
+                "time_format": "<b>Time format:</b> Use a standard date and time (e.g. <code>2025-01-01 00:00:00</code>). Pure numeric formats such as elapsed seconds are not supported.",
+                "time_missing": "<b>Missing time values:</b> No more than <b>5%</b> of the <code>time</code> column may be empty.",
+                "data_missing": "<b>Missing data values:</b> No more than <b>50%</b> of any column may be missing or empty, and no column may be entirely empty.",
+                "numeric_type": "<b>Data type:</b> Tag values must be numeric (integers or floating-point numbers)."
+            }
+        },
         "tags": "Tags",
         "description": "No file uploaded yet",
         "basic_info": "Basic Info",
@@ -455,6 +609,7 @@
         }
     },
     "data_quality_and_steady_state_report": {
+        "instruction_info": "Settings",
         "title": "Data Quality Report",
         "total_raw_rows": "Raw Record Count",
         "running_rows": "Operating Record Count",
@@ -479,6 +634,47 @@
         "equipment": "Equipment",
         "percentage": "Energy Consumption Share",
         "pie_chart": "Energy Consumption Share",
-        "refresh": "Refresh"
+        "refresh": "Refresh",
+        "load_failed": "Unable to load the report. Please try again.",
+        "retry": "Retry",
+        "info": {
+            "total_kwh": "The sum of all equipment energy consumption multiplied by the data sampling interval.",
+            "total_rth": "The total load (refrigeration ton-hours) calculated from the system chilled-water temperature difference and total flow, multiplied by the data sampling interval.",
+            "avg_kw_rt": "Total energy consumption (kWh) divided by total load (RTh). A lower value indicates a more energy-efficient system.",
+            "avg_plr": "The average system load during operation (728.7 RT) divided by the total system design cooling capacity (3800.0 RT).",
+            "avg_chw_dt": "Rated temperature difference: 7.0 °C. The average temperature difference between chilled-water return and supply while the chiller is operating.",
+            "avg_cw_dt": "Rated temperature difference: 7.0 °C. The average temperature difference between cooling-water return and supply while the chiller is operating."
+        },
+        "instruction": {
+            "title": "Data Cleaning Rules",
+            "intro": "To ensure the baseline is credible in practice, the system automatically applies the following IPMVP data cleaning rules:",
+            "separator": ": ",
+            "rules": {
+                "negative_delta_t": {
+                    "title": "Negative ΔT Correction",
+                    "description": "When the return water temperature is lower than the supply temperature (<code>CHRT − CHST &lt; 0</code>), it is treated as sensor tolerance and the cooling load (RT) is forced to zero."
+                },
+                "standby_cooling": {
+                    "title": "Standby Cooling Removal",
+                    "description": "When a chiller's power is below 10% of its rated power, it is considered on standby, and the phantom cooling load (Phantom RT) from its loop is set to zero to reflect true performance."
+                },
+                "abnormal_data": {
+                    "title": "Abnormal Data Exclusion",
+                    "description": "Cooling load or power exceeding 110% of design specification is treated as a transmission error and removed."
+                },
+                "extreme_values": {
+                    "title": "Extreme Value Trimming",
+                    "description": "The top and bottom 2.5% of system efficiency (<code>kW/RT</code>) values are removed as extreme noise to prevent model distortion."
+                },
+                "standby_energy": {
+                    "title": "Highlighting Standby Waste",
+                    "description": "When aggregating, <b>Total Energy (kWh)</b> keeps all-time data (including standby consumption of equipment left on), while <b>Total Cooling (RTh)</b> counts only effective operation. This ensures the baseline faithfully reflects current waste."
+                },
+                "heat_balance": {
+                    "title": "Heat Balance Check (Optional)",
+                    "description": "Records whose water-side vs. air-side heat balance error exceeds the tolerance (default <code>±20%</code>) are removed."
+                }
+            }
+        }
     }
 }

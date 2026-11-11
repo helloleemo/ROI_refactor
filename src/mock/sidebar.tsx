@@ -68,14 +68,14 @@ export const MenuItem: MenuItemProps[] = [
         icon: <CustomLine width={30} height={30} />,
         // disabled: true,
         children: [
-            {
-                key: "sidebarMenu.energy-simulation.overview-data-cleaning",
-                label: "總攬",
-                icon: <CustomLine width={20} height={20} />,
-                route: PATHS.energySavingOverview,
-                disabled: true,
+            // {
+            //     key: "sidebarMenu.energy-simulation.overview-data-cleaning",
+            //     label: "總攬",
+            //     icon: <CustomLine width={20} height={20} />,
+            //     route: PATHS.energySavingOverview,
+            //     disabled: true,
 
-            },
+            // },
             {
                 key: "sidebarMenu.energy-simulation.csv-project",
                 label: "專案CSV",
@@ -112,48 +112,48 @@ export const MenuItem: MenuItemProps[] = [
             }
         ],
     },
-    {
-        key: "sidebarMenu.modelManagement.label",
-        label: "模型管理",
-        icon: <SiteManagement width={30} height={30} />,
-        disabled: true,
+    // {
+    //     key: "sidebarMenu.modelManagement.label",
+    //     label: "模型管理",
+    //     icon: <SiteManagement width={30} height={30} />,
+    //     disabled: true,
 
-        children: [
-            {
-                key: "sidebarMenu.modelManagement.csv-list",
-                label: "CSV列表",
-                route: `${PATHS.model}/${PATHS.csvList}`,
-                icon: <CustomLine width={20} height={20} />,
-            },
-            {
-                key: "sidebarMenu.modelManagement.model-list",
-                label: "模型列表",
-                route: `${PATHS.model}/${PATHS.modelList}`,
-                icon: <CustomLine width={20} height={20} />,
-            }
-        ],
-    },
-    {
-        key: "sidebarMenu.optimization.label",
-        label: "最佳化策略",
-        icon: <DocManagement width={26} height={26} />,
-        disabled: true,
+    //     children: [
+    //         {
+    //             key: "sidebarMenu.modelManagement.csv-list",
+    //             label: "CSV列表",
+    //             route: `${PATHS.model}/${PATHS.csvList}`,
+    //             icon: <CustomLine width={20} height={20} />,
+    //         },
+    //         {
+    //             key: "sidebarMenu.modelManagement.model-list",
+    //             label: "模型列表",
+    //             route: `${PATHS.model}/${PATHS.modelList}`,
+    //             icon: <CustomLine width={20} height={20} />,
+    //         }
+    //     ],
+    // },
+    // {
+    //     key: "sidebarMenu.optimization.label",
+    //     label: "最佳化策略",
+    //     icon: <DocManagement width={26} height={26} />,
+    //     disabled: true,
 
-        children: [
-            {
-                key: "sidebarMenu.optimization.optimization-strategies-list",
-                label: "最佳化策略列表",
-                route: `${PATHS.optimization}/${PATHS.optimizationStrategiesList}`,
-                icon: <CustomLine width={20} height={20} />,
-            },
-            {
-                key: "sidebarMenu.optimization.add-optimization-strategies",
-                label: "新增最佳化策略",
-                route: `${PATHS.optimization}/${PATHS.addOptimizationStrategies}`,
-                icon: <CustomLine width={20} height={20} />,
-            },
-        ],
-    },
+    //     children: [
+    //         {
+    //             key: "sidebarMenu.optimization.optimization-strategies-list",
+    //             label: "最佳化策略列表",
+    //             route: `${PATHS.optimization}/${PATHS.optimizationStrategiesList}`,
+    //             icon: <CustomLine width={20} height={20} />,
+    //         },
+    //         {
+    //             key: "sidebarMenu.optimization.add-optimization-strategies",
+    //             label: "新增最佳化策略",
+    //             route: `${PATHS.optimization}/${PATHS.addOptimizationStrategies}`,
+    //             icon: <CustomLine width={20} height={20} />,
+    //         },
+    //     ],
+    // },
 ];
 
 export const firstLevelItems = MenuItem.map((item) => ({

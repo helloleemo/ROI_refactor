@@ -11,8 +11,8 @@ export interface TagMapping {
     chp_mappings: PowerMapping[],
     zp_mappings: PowerMapping[],
     cwp_mappings: PowerMapping[],
-    ct_mappings: DualPowerMapping[],
-    pump_mappings: PumpMappings,
+    ct_mappings: CoolingTowerPowerMapping[],
+    pump_mappings?: PumpMappings | null,
     load_mappings: LoadMapping[],
     calculation_results: CalculationResults,
     updated_at: string
@@ -26,7 +26,7 @@ export interface RequestTagMapping {
     chp_mappings: PowerMapping[] | null,
     zp_mappings: PowerMapping[] | null,
     cwp_mappings: PowerMapping[] | null,
-    ct_mappings: DualPowerMapping[] | null,
+    ct_mappings: CoolingTowerPowerMapping[] | null,
     pump_mappings: PumpMappings | null,
     load_mappings: LoadMapping[] | null,
     calculation_results: CalculationResults | null
@@ -99,20 +99,19 @@ export interface ChillerMapping {
 
 export interface PowerMapping {
     equipment_name: string,
-    power_tag: string
+    power_tag: string | null
 }
 
-export interface DualPowerMapping {
+export interface CoolingTowerPowerMapping {
     equipment_name: string,
-    power_tag_1: string,
-    power_tag_2: string
+    power_tags?: (string | null)[]
 }
 
 export interface PumpMappings {
     chp: PowerMapping[],
     zp: PowerMapping[],
     cwp: PowerMapping[],
-    ct: DualPowerMapping[]
+    ct: CoolingTowerPowerMapping[]
 }
 
 export interface LoadMapping {

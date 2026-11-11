@@ -10,6 +10,9 @@ import {
 import useLoading from "../../../../hooks/useLoading";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getEquipmentDecimalPlaces, normalizeEquipmentDecimalInput } from "../helpers/formatDecimal";
+
+const approachTempFieldKey = "design_approach_temp";
 
 interface SetApproachTempDialogProps {
     open: boolean;
@@ -33,7 +36,9 @@ const SetApproachTempDialog = ({
 
     useEffect(() => {
         if (open) {
-            setApproachTemp(value === undefined ? "" : String(value));
+            setApproachTemp(
+                value === undefined ? "" : value.toFixed(getEquipmentDecimalPlaces(approachTempFieldKey)),
+            );
             stopLoading("submit");
         }
     }, [open, value]);
@@ -54,6 +59,7 @@ const SetApproachTempDialog = ({
         }
     };
 
+
     return (
         <Dialog open={open} onClose={isLoading("submit") ? undefined : onClose} maxWidth="xs" fullWidth>
             <DialogTitle>{t("equipment-list.fields5.setting_approach_temp")}</DialogTitle>
@@ -62,10 +68,14 @@ const SetApproachTempDialog = ({
                     autoFocus
                     fullWidth
                     required
-                    type="number"
+                    type="text"
                     label={t("equipment-list.fields5.setting_approach_temp") + " (°C)"}
                     value={approachTemp}
-                    onChange={(event) => setApproachTemp(event.target.value)}
+                    onChange={(event) => {
+                        const nextValue = normalizeEquipmentDecimalInput(event.target.value, approachTempFieldKey);
+                        if (nextValue !== null) setApproachTemp(nextValue);
+                    }}
+                    slotProps={{ htmlInput: { inputMode: "decimal" } }}
                     disabled={isLoading("submit")}
                     sx={{ mt: 1 }}
                 />

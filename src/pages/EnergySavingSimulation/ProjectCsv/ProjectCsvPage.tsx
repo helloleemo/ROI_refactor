@@ -23,7 +23,6 @@ export const ProjectCsvPage = () => {
     const [isFetching, setIsFetching] = useState(true);
     const [isInfoOpen, setIsInfoOpen] = useState(true);
 
-
     const { isLoading } = useLoading();
 
     const { open, openDialog, closeDialog } = useOpenDialog({

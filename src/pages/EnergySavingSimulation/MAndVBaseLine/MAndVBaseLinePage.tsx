@@ -5,7 +5,7 @@ import TemperatureDifferenceChart from "./components/TemperatureDifferenceChart"
 // import CheckIcon from "@mui/icons-material/Check";
 // import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { getChartOptions } from "./helpers/chartOptions";
-import { Box, Chip, CircularProgress } from "@mui/material";
+import { Alert, Box, Chip, CircularProgress } from "@mui/material";
 import MetricCards from "@/components/MetricCards";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -31,12 +31,15 @@ import { ApproachVsHeat } from "./components/ApproachVsHeat";
 import { PlrVsApproach } from "./components/PlrVsApproach";
 import { PowerVsApproach } from "./components/PowerVsApproach";
 import ChartSectionLoader from "./components/ChartSectionLoader";
+import DataCleaningInstructionDialog from "../DataQualityAndSteadyStateReport/components/DataCleaningInstructionDialog";
+import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 
 
 
 const MAndVBaseLinePage = () => {
     const { t, i18n } = useTranslation();
     const [baseline, setBaseline] = useState<MAndVBaseline | null>(null);
+    const [baselineStatus, setBaselineStatus] = useState<"loading" | "ready" | "error">("loading");
 
     const [tabs, setTabs] = useState<string[]>([])
     const [selectedTabValue, setSelectedTabValue] = useState("chillers");
@@ -77,6 +80,7 @@ const MAndVBaseLinePage = () => {
     const { open, openDialog, closeDialog } = useOpenDialog({
         setting: false,
         params: false,
+        instruction: false
     });
 
 
@@ -115,15 +119,21 @@ const MAndVBaseLinePage = () => {
             setSelectedTabValue(initialCategory);
             setEquipmentNames(names);
             setSelectedEquipmentName(names[0] ?? "");
+            setBaselineStatus("ready");
 
         } catch (error) {
-            console.error(error);
+            console.error("Failed to load M&V baseline", error);
+            setBaselineStatus("error");
         }
     }
 
+    const handleRetryBaseline = () => {
+        setBaselineStatus("loading");
+        void getBaseline();
+    };
 
     useEffect(() => {
-        getBaseline();
+        void getBaseline();
     }, [])
 
     const hasTowerData = baseline?.deep_dive_options.has_tower_data === true;
@@ -229,7 +239,15 @@ const MAndVBaseLinePage = () => {
         try {
             const data = await mAndVBaselineService.filter(filterRequest);
             setBaseline(data);
-            closeDialog("setting");
+            const hasError = data.feasibility["is_success"] === false;
+            if (hasError) {
+                showToast(t("mAndVBaseline.save_failed"), "error");
+                setBaselineStatus("error");
+            } else {
+                setBaselineStatus("ready");
+                closeDialog("setting");
+            }
+            // console.log("Has error:", hasError);
         } catch (error) {
             setError(true);
             showToast(error instanceof Error ? error.message : t("mAndVBaseline.save_failed"), "error");
@@ -237,7 +255,6 @@ const MAndVBaseLinePage = () => {
             setIsSaving(false);
         }
         // setIsSaving(false);
-
     };
 
 
@@ -249,6 +266,7 @@ const MAndVBaseLinePage = () => {
         try {
             const data = await mAndVBaselineService.train(params);
             setBaseline(data);
+            setBaselineStatus("ready");
             closeDialog("params");
         } catch (error) {
             setError(true);
@@ -276,11 +294,14 @@ const MAndVBaseLinePage = () => {
     const { qualityMetrics, systemMetrics } = getReportMetrics(baseline);
 
     const renderMetrics = (metrics: ReportMetric[], startIndex = 0) => (
-        <MetricCards
-            items={metrics.map((metric) => ({ ...metric, label: t(`data_quality_and_steady_state_report.${metric.key}`) }))}
-            locale={i18n.resolvedLanguage}
-            startIndex={startIndex}
-        />
+        (baselineStatus !== "error" || baseline) && (
+            <MetricCards
+                items={metrics.map((metric) => ({ ...metric, label: t(`data_quality_and_steady_state_report.${metric.key}`) }))}
+                locale={i18n.resolvedLanguage}
+                loading={baselineStatus === "loading"}
+                startIndex={startIndex}
+            />
+        )
     );
 
     return (
@@ -304,21 +325,21 @@ const MAndVBaseLinePage = () => {
                 </Box>
 
             </Box>
+            {baselineStatus === "error" && (
+                <Alert
+                    severity="error"
+                    sx={{ mb: 2 }}
+                    action={<Button color="inherit" size="small" onClick={handleRetryBaseline}>{t("data_quality_and_steady_state_report.retry")}</Button>}
+                >
+                    {t("data_quality_and_steady_state_report.load_failed")}
+                </Alert>
+            )}
             <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden", pr: 1, display: "flex", flexDirection: "column", gap: 0.75 }}>
-
 
                 {/* 1 -  data_quality_and_steady_state_report*/}
                 <ReportSection title={t("data_quality_and_steady_state_report.title")}>
-                    <Button
-                        onClick={handleOpenSettings}
-                        variant="outlined"
-                        size="small"
-                        disabled={!baseline || isLoading(loading.qualityLoading) || isSaving}
-                        startIcon={isLoading(loading.qualityLoading) || isSaving ? <CircularProgress size={16} /> : undefined}
-                    >
-                        {t("mAndVBaseline.enable_settings")}
-                    </Button>
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+
+                    <Box sx={{ display: "flex", flexDirection: "column", }}>
                         {
                             isLoading(loading.qualityLoading) || isSaving ?
                                 (
@@ -327,12 +348,41 @@ const MAndVBaseLinePage = () => {
                                     </Box>
                                 ) : (
                                     <>
-                                        <Box>
+                                        {/* <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}> */}
+                                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
                                             <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
                                                 {t("data_quality_and_steady_state_report.data_quality")}
                                             </Typography>
-                                            {renderMetrics(qualityMetrics)}
+
+                                            <Box sx={{
+                                                display: "flex",
+                                                gap: 1,
+                                            }}>
+                                                <Button
+                                                    onClick={handleOpenSettings}
+                                                    variant="outlined"
+                                                    size="small"
+                                                    disabled={!baseline || isLoading(loading.qualityLoading) || isSaving}
+                                                    startIcon={isLoading(loading.qualityLoading) || isSaving ? <CircularProgress size={16} /> : undefined}
+                                                >
+                                                    {t("mAndVBaseline.enable_settings")}
+                                                </Button>
+
+                                                <Button
+                                                    onClick={() => openDialog("instruction")}
+                                                    variant="outlined"
+                                                    size="small"
+                                                    startIcon={<AutoStoriesRoundedIcon />}
+                                                >
+
+                                                    {t("simulationResultReport.instructions")}
+                                                </Button>
+                                            </Box>
                                         </Box>
+                                        {/* </Box> */}
+                                        {
+                                            renderMetrics(qualityMetrics)
+                                        }
                                         <Box>
                                             <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
                                                 {t("data_quality_and_steady_state_report.system_kpis")}
@@ -539,7 +589,6 @@ const MAndVBaseLinePage = () => {
                                                 gap: 2,
                                                 width: "100%",
                                                 minWidth: 0,
-
                                             }}>
 
                                                 {visibleCharts.rt_chart && (
@@ -693,6 +742,11 @@ const MAndVBaseLinePage = () => {
                 error={error}
                 onSave={handleSaveParams}
                 onClose={() => closeDialog("params")}
+            />
+
+            <DataCleaningInstructionDialog
+                open={open.instruction}
+                onClose={() => closeDialog("instruction")}
             />
         </SectionLayout >
     );

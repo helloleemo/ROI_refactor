@@ -1,3 +1,4 @@
+const CHILLER_EQUIPMENT_TYPE = 1;
 
 export const calculateChwFlowLpm = (coolingCapacityRt: unknown, chwTempIn: unknown, chwTempOut: unknown) => {
     console.log("calculateChwFlowLpm called with:", coolingCapacityRt, chwTempIn, chwTempOut);
@@ -100,12 +101,13 @@ export const calculateHeatRejection = (coolingCapacityRt: unknown, ratedPowerKw:
 
 export const recalculateEquipmentSpecs = (
     specs: Record<string, unknown>,
+    equipmentType: number | undefined,
     changedKey?: string,
 ) => {
     const next = { ...specs };
     const shouldRecalculate = (keys: string[]) => changedKey === undefined || keys.includes(changedKey);
 
-    if (shouldRecalculate(["cooling_capacity_rt", "rated_power_kw"])) {
+    if (equipmentType === CHILLER_EQUIPMENT_TYPE && shouldRecalculate(["cooling_capacity_rt", "rated_power_kw"])) {
         next.heat_rejection_kw = calculateHeatRejection(
             next.cooling_capacity_rt,
             next.rated_power_kw,
@@ -125,6 +127,7 @@ export const recalculateEquipmentSpecs = (
     //         next.cw_temp_out,
     //     );
     // }
+
     if (shouldRecalculate(["rated_power_kw", "cooling_capacity_rt"])) {
         next.efficiency_kw_per_rt = calculateEfficiency(
             next.rated_power_kw,
@@ -134,12 +137,14 @@ export const recalculateEquipmentSpecs = (
     if (shouldRecalculate(["rated_power_kw", "cooling_capacity_rt", "efficiency_kw_per_rt"])) {
         next.cop = calculateCop(next.efficiency_kw_per_rt);
     }
-    if (shouldRecalculate(["motor_count", "heat_rejection_kw", "cooling_capacity_rt", "rated_power_kw"])) {
-        next.motor_power_kw = calculateMotorPower(
-            next.motor_count,
-            next.heat_rejection_kw,
-        );
-    }
+
+    // if (shouldRecalculate(["motor_count", "heat_rejection_kw", "cooling_capacity_rt", "rated_power_kw"])) {
+    //     next.motor_power_kw = calculateMotorPower(
+    //         next.motor_count,
+    //         next.heat_rejection_kw,
+    //     );
+    // }
+
     if (shouldRecalculate(["design_temp_out", "design_approach_temp"])) {
         next.design_wet_bulb_temp = calculateDesignWetBulbTemp(
             next.design_temp_out,

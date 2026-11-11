@@ -1,4 +1,4 @@
-
+import type { EquipmentField } from "@/api/types/equipment";
 
 
 export const formatOneDecimal = (value: unknown) => {
@@ -28,6 +28,31 @@ export const normalizeLeadingZeros = (input: string) =>
 
 export const getEquipmentDecimalPlaces = (fieldKey: string) =>
     ["efficiency_kw_per_rt", "cop"].includes(fieldKey.toLowerCase()) ? 3 : 1;
+
+export const roundEquipmentSpecs = (
+    specs: Record<string, unknown>,
+    fields: EquipmentField[] = [],
+) => {
+    const roundedSpecs = { ...specs };
+    for (const field of fields) {
+        if (
+            field.options?.length ||
+            field.key === "iplv_nplv_data" ||
+            !["number", "integer", "float"].includes(field.field_type.toLowerCase())
+        ) continue;
+
+        const value = specs[field.key];
+        if (value === null || value === undefined || value === "") continue;
+
+        const numericValue = Number(value);
+        if (!Number.isFinite(numericValue)) continue;
+
+        roundedSpecs[field.key] = getEquipmentDecimalPlaces(field.key) === 3
+            ? formatThreeDecimals(numericValue)
+            : formatOneDecimal(numericValue);
+    }
+    return roundedSpecs;
+};
 
 export const normalizeEquipmentDecimalInput = (input: string, fieldKey: string) => {
     if (!/^[+-]?\d*\.?\d*$/.test(input)) return null;

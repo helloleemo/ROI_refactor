@@ -8,10 +8,11 @@ interface ReportSectionProps {
     children: ReactNode;
     action?: ReactNode;
     sx?: SxProps<Theme>;
+    defaultOpen?: boolean;
 }
 
-const ReportSection = ({ title, children, action, sx = [] }: ReportSectionProps) => {
-    const [isOpen, setIsOpen] = useState(false);
+const ReportSection = ({ title, children, action, sx = [], defaultOpen = false }: ReportSectionProps) => {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
     const contentId = useId();
     const toggle = () => setIsOpen((previous) => !previous);
 
