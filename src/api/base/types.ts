@@ -9,6 +9,8 @@ interface ApiResponse<T> {
 interface GetParams {
     endpoint: string;
     query?: Record<string, any>;
+    signal?: AbortSignal;
+    projectId?: string;
 }
 
 interface PutParams {

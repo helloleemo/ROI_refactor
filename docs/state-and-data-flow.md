@@ -91,9 +91,16 @@ API base URL 由 `window.__APP_CONFIG__.API_BASE_URL` 提供，未設定時預�
 2. `loadReport()` 呼叫 `tagMappingService.calculate()`。
 3. [`src/api/services/tagMapping.ts`](../src/api/services/tagMapping.ts) 對 `tag-mapping/calculate` 發出 POST，沒有額外 request body。
 4. 共用 API 層附上目前專案/語言等 headers，檢查回應並回傳 `data`。
-5. 頁面將結果存入 `reportData`，再從資料建立品質指標、系統 KPI、圓餅圖與能源明細表。
+5. 頁面將結果存入 `reportData`，再從資料建立品質指標、系統 KPI、圓餅圖與能源明細表；載入中與失敗狀態由頁面呈現。
+6. 計算完成後，後端會保存結果。成功寫入觸發 [`useTagMapping`](../src/hooks/useTagMapping.ts) 重新讀取目前專案的 Tag Mapping；側邊欄第三步依 `calculation_results.data_quality.final_valid_len > 0` 判斷是否完成。若沒有計算結果，第三步為未完成。
 
-此頁使用元件本地 `useState`，沒有透過 React Query 快取結果；目前程式也沒有將請求狀態或錯誤連到畫面上。因此重新整理資料不會由 Query invalidation 驅動，載入失敗時需由呼叫端另行處理。
+此頁仍使用元件本地 `useState` 顯示報表，側邊欄則使用後端保存的最近一次計算結果，不會另外觸發計算。修改設定後需重新計算，才能讓結果反映新設定；更換 CSV 時的重設會清除既有結果。
+
+## 範例：M&V 基準線側邊欄狀態
+
+側邊欄先確認目前專案已選擇 CSV，再以 [`useMAndVBaseline`](../src/hooks/useMAndVBaseline.ts) 讀取 `GET /api/baseline`。第四步直接以 `hasModelResults` 檢查回傳的 `model_results`：不為 `null` 時顯示完成，否則顯示未完成；讀取中與失敗時分別顯示載入及錯誤狀態。第五步仍使用專案 readiness。
+
+成功寫入後，側邊欄會取消舊查詢並重新讀取，包含 `POST /api/baseline/train` 訓練模型後的結果。基準線依專案分別快取；後端首次讀取時會建立預設基準線資料。`model_results` 是後端保存的最近一次模型，修改篩選或更換 CSV 後應重新訓練，才能反映新的資料與設定。
 
 ## 維護注意事項
 

@@ -60,6 +60,7 @@
             "view": "View Results",
             "savedEnergy": "Expected Energy Savings",
             "savingsRate": "Hydraulic System Energy Saving Rate",
+            "savingsScopeInfo": "This energy saving comparison covers the total power consumption of the primary pump (CHP) and secondary pump (ZP) systems.",
             "zp": "Secondary Pump System (ZP) Assessment",
             "chp": "Primary Pump System (CHP) Assessment",
             "overall": "Pump System Summary (Overall)",
@@ -209,6 +210,8 @@
         "warning": {}
     },
     "sidebarMenu": {
+        "progress_loading": "Loading step status",
+        "progress_load_failed": "Unable to load step status. Refresh the page to try again.",
         "overview": {
             "label": "Overview",
             "overview-kpi": "KPI Overview",

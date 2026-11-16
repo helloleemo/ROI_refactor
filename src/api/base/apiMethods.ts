@@ -71,7 +71,7 @@ const formatApiError = (payload: any): string => {
 };
 
 // HEADERS
-const createHeaders = (includeJsonContentType = true) => {
+const createHeaders = (includeJsonContentType = true, projectIdOverride?: string) => {
     const headers = new Headers();
 
     if (includeJsonContentType) {
@@ -83,7 +83,7 @@ const createHeaders = (includeJsonContentType = true) => {
         headers.append("Authorization", `Bearer ${bearer}`);
     }
 
-    const projectId = getCurrentProjectId();
+    const projectId = projectIdOverride ?? getCurrentProjectId();
     if (projectId) {
         headers.append("X-Project-Id", projectId);
     }
@@ -109,24 +109,42 @@ const handleResponse = async<T>(res: Response) => {
     }
 }
 
+// Lets cached server state (e.g. project readiness) refresh after any successful write
+const mutationSuccessListeners = new Set<() => void>();
+
+const subscribeMutationSuccess = (listener: () => void) => {
+    mutationSuccessListeners.add(listener);
+    return () => {
+        mutationSuccessListeners.delete(listener);
+    };
+}
+
+const handleMutationResponse = async<T>(res: Response) => {
+    const data = await handleResponse<T>(res);
+    mutationSuccessListeners.forEach((listener) => listener());
+    return data;
+}
+
 // GET
-const GET = async<T>({ endpoint, query }: GetParams) => {
+const GET = async<T>({ endpoint, query, signal, projectId }: GetParams) => {
     const url = buildApiUrl(endpoint, query);
-    const headers = createHeaders();
+    const headers = createHeaders(true, projectId);
     const response = await fetch(url, {
         method: "GET",
         headers,
+        signal,
     });
 
     return handleResponse<T>(response);
 }
 
-const GET_FILE = async ({ endpoint, query, fallbackFileName = "download" }: GetParams & { fallbackFileName?: string }) => {
+const GET_FILE = async ({ endpoint, query, signal, projectId, fallbackFileName = "download" }: GetParams & { fallbackFileName?: string }) => {
     const url = buildApiUrl(endpoint, query);
-    const headers = createHeaders(false);
+    const headers = createHeaders(false, projectId);
     const response = await fetch(url, {
         method: "GET",
         headers,
+        signal,
     });
 
     if (!response.ok) {
@@ -161,7 +179,7 @@ const POST = async<T>({ endpoint, body, query }: PostParams) => {
         body: body ? (isFormDataBody ? body : JSON.stringify(body)) : undefined,
     });
 
-    return handleResponse<T>(response);
+    return handleMutationResponse<T>(response);
 }
 
 // PUT
@@ -175,7 +193,7 @@ const PUT = async<T>({ endpoint, body, query }: PutParams) => {
         body: body ? JSON.stringify(body) : undefined,
     });
 
-    return handleResponse<T>(response);
+    return handleMutationResponse<T>(response);
 }
 
 const PATCH = async<T>({ endpoint, body, query }: PatchParams) => {
@@ -188,7 +206,7 @@ const PATCH = async<T>({ endpoint, body, query }: PatchParams) => {
         body: body ? JSON.stringify(body) : undefined,
     });
 
-    return handleResponse<T>(response);
+    return handleMutationResponse<T>(response);
 }
 
 // DELETE
@@ -201,7 +219,7 @@ const DELETE = async<T>({ endpoint, query }: DeleteParams) => {
         headers,
     });
 
-    return handleResponse<T>(response);
+    return handleMutationResponse<T>(response);
 }
 
-export { GET, GET_FILE, POST, PUT, DELETE, PATCH }
+export { GET, GET_FILE, POST, PUT, DELETE, PATCH, subscribeMutationSuccess }

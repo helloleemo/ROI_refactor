@@ -39,7 +39,7 @@ const EnergyDonut = ({ title, items, categories }: { title: string; items: Energ
                     custom: { percentage: item.percentage },
                 }))}
                 options={{
-                    innerSize: "60%",
+                    innerSize: "50%",
                     showInLegend: true,
                     animation: !reducedMotion,
                     dataLabels: {

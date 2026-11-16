@@ -28,6 +28,7 @@ const SEGMENTS: Record<string, Segment[]> = {
 const COLUMN_WIDTH = 190;
 const ROW_HEIGHT = 90;
 const JUNCTION_SIZE = 40;
+const RETURN_OFFSET = 30;
 
 export const renderNodes = (
     originalData: DiagramRow[],
@@ -36,13 +37,11 @@ export const renderNodes = (
     const segments = SEGMENTS[tableType] ?? [];
     const nodes: Node[] = [];
     const edges: Edge[] = [];
-    
+
     const junctions = new Map<string, { col: number; label: string; rowIndices: number[] }>();
     const edgeIds = new Set<string>();
-    
+
     const junctionValues = new Map<string, Set<string>>();
-    
-    const segmentPairs = new Set<string>();
 
     const addEdge = (source: string, target: string, returnLane?: number) => {
         const id = `${source}->${target}`;
@@ -84,8 +83,6 @@ export const renderNodes = (
     };
 
     originalData.forEach((row, rowIndex) => {
-        let prevOutKey: string | null = null;
-
         segments.forEach((segment, segmentIndex) => {
             const inValue = row[segment.inKey];
             const name = row[segment.nameKey];
@@ -115,43 +112,49 @@ export const renderNodes = (
 
             addEdge(inId, equipmentId);
             addEdge(equipmentId, outId);
-
-            
-            if (prevOutKey) {
-                segmentPairs.add(`${prevOutKey}=>${segment.inKey}`);
-            }
-            prevOutKey = segment.outKey;
         });
     });
 
-    const junctionEntries = [...junctions.entries()];
-    const firstCol = Math.min(...junctionEntries.map(([, junction]) => junction.col));
-    const lastCol = Math.max(...junctionEntries.map(([, junction]) => junction.col));
-    const firstJunctions = junctionEntries.filter(([, junction]) => junction.col === firstCol);
-    const lastJunctions = junctionEntries.filter(([, junction]) => junction.col === lastCol);
-    let returnLane = 0;
+    // Connect same-numbered junctions between adjacent segments in the fixed system order
+    // (e.g. CHP → CH → ZP → Load). A segment is skipped only when it has no data in the whole table,
+    // so a row missing ZP can never link CH directly to Load.
+    const activeSegments = segments.filter((segment) => junctionValues.has(segment.inKey));
 
-    lastJunctions.forEach(([lastId]) => {
-        firstJunctions.forEach(([firstId]) => {
-            if (firstCol < lastCol) {
-                addEdge(lastId, firstId, returnLane++);
-            }
-        });
-    });
-
-    
-    segmentPairs.forEach((pair) => {
-        const [outKey, inKey] = pair.split("=>");
-        const outValues = junctionValues.get(outKey);
-        const inValues = junctionValues.get(inKey);
+    activeSegments.slice(1).forEach((segment, index) => {
+        const prevSegment = activeSegments[index];
+        const outValues = junctionValues.get(prevSegment.outKey);
+        const inValues = junctionValues.get(segment.inKey);
         if (!outValues || !inValues) return;
 
         outValues.forEach((value) => {
             if (inValues.has(value)) {
-                addEdge(`${outKey}-${value}`, `${inKey}-${value}`);
+                addEdge(`${prevSegment.outKey}-${value}`, `${segment.inKey}-${value}`);
             }
         });
     });
+
+    // Close the loop only where the last outlet number equals the first inlet number.
+    // Each loop shifts its last junction right and first junction left by its lane, so deeper
+    // lanes sit farther out and the return lines neither overlap nor cross each other.
+    const junctionOffsets = new Map<string, number>();
+    const firstSegment = activeSegments[0];
+    const lastSegment = activeSegments[activeSegments.length - 1];
+    if (firstSegment && lastSegment && firstSegment !== lastSegment) {
+        const firstValues = junctionValues.get(firstSegment.inKey);
+        const lastValues = junctionValues.get(lastSegment.outKey);
+        let returnLane = 0;
+
+        lastValues?.forEach((value) => {
+            if (firstValues?.has(value)) {
+                const sourceId = `${lastSegment.outKey}-${value}`;
+                const targetId = `${firstSegment.inKey}-${value}`;
+                const offset = (returnLane + 1) * RETURN_OFFSET;
+                junctionOffsets.set(sourceId, offset);
+                junctionOffsets.set(targetId, -offset);
+                addEdge(sourceId, targetId, returnLane++);
+            }
+        });
+    }
 
     junctions.forEach(({ col, label, rowIndices }, id) => {
         const avgRow =
@@ -160,12 +163,20 @@ export const renderNodes = (
             id,
             type: "junction",
             position: {
-                x: col * COLUMN_WIDTH + (COLUMN_WIDTH - JUNCTION_SIZE) / 2,
+                x: col * COLUMN_WIDTH + (COLUMN_WIDTH - JUNCTION_SIZE) / 2 + (junctionOffsets.get(id) ?? 0),
                 y: avgRow * ROW_HEIGHT,
             },
             data: { label },
         });
     });
+
+    // Keep left-shifted first junctions inside the initial viewport.
+    const minX = Math.min(0, ...nodes.map((node) => node.position.x));
+    if (minX < 0) {
+        nodes.forEach((node) => {
+            node.position.x -= minX;
+        });
+    }
 
     return { nodes, edges };
 };

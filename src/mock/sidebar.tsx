@@ -2,12 +2,28 @@ import { type ReactNode } from "react";
 import { SidebarStepIcon } from "@/components/layout/SidebarStepIcon";
 import {
     N36x36WidgetsCustomLine as CustomLine,
-    N36x36SecondMenuDocManagement as DocManagement,
     N36x36FirstMeunOverview as Overview,
-    N36x36FirstMeunSiteManagement as SiteManagement,
 } from "../components/icons";
 
 import PATHS from "@/routes/paths";
+import type { MAndVBaseline } from "@/api/types/mAndVBaseline";
+import type { ProjectReadinessResponse } from "@/api/types/project";
+import type { TagMapping } from "@/api/types/tagMapping";
+import { hasModelResults, hasUploadedCsv, isDataCleaningCompleted, isDataQualityReportCompleted } from "@/utils/readiness";
+
+export type MenuCompletion =
+    | {
+        source: "tagMapping";
+        check: (tagMapping: TagMapping) => boolean;
+    }
+    | {
+        source: "baseline";
+        check: (baseline: MAndVBaseline) => boolean;
+    }
+    | {
+        source: "readiness";
+        check: (readiness: ProjectReadinessResponse) => boolean;
+    };
 
 export type MenuItemProps = {
     key: string;
@@ -16,8 +32,9 @@ export type MenuItemProps = {
     route?: string;
     children?: MenuItemProps[];
     disabled?: boolean;
+    step?: number;
+    completion?: MenuCompletion;
 };
-
 
 export const MenuItem: MenuItemProps[] = [
     {
@@ -25,14 +42,14 @@ export const MenuItem: MenuItemProps[] = [
         label: "總攬",
         icon: <Overview width={30} height={30} />,
         children: [
-            {
-                key: "sidebarMenu.overview.overview-kpi",
-                label: "KPI總覽",
-                icon: <CustomLine width={20} height={20} />,
-                route: `${PATHS.overview}/${PATHS.kpiOverview}`,
-                disabled: true,
+            // {
+            //     key: "sidebarMenu.overview.overview-kpi",
+            //     label: "KPI總覽",
+            //     icon: <CustomLine width={20} height={20} />,
+            //     route: `${PATHS.overview}/${PATHS.kpiOverview}`,
+            //     disabled: true,
 
-            },
+            // },
             {
                 key: "sidebarMenu.overview.project-settings",
                 label: "專案設定",
@@ -79,33 +96,46 @@ export const MenuItem: MenuItemProps[] = [
             {
                 key: "sidebarMenu.energy-simulation.csv-project",
                 label: "專案CSV",
-                icon: <SidebarStepIcon step={1} status="completed" />,
+                icon: <SidebarStepIcon step={1} />,
+                step: 1,
+                completion: { source: "tagMapping", check: hasUploadedCsv },
                 route: `${PATHS.energySavingOverview}/${PATHS.projectCsv}`,
             },
             {
                 key: "sidebarMenu.energy-simulation.energy-simulation-settings",
                 label: "數據清洗",
-                icon: <SidebarStepIcon step={2} status="notStarted" />,
+                completion: { source: "tagMapping", check: isDataCleaningCompleted },
+                icon: <SidebarStepIcon step={2} />,
+                step: 2,
+
                 route: `${PATHS.energySavingOverview}/${PATHS.dataCleaning}`,
             },
             {
                 key: "sidebarMenu.energy-simulation.data-quality-and-steady-state-report",
                 label: "資料品質與穩態篩選報告",
-                icon: <SidebarStepIcon step={3} status="notStarted" />,
+                completion: { source: "tagMapping", check: isDataQualityReportCompleted },
+                icon: <SidebarStepIcon step={3} />,
+                step: 3,
                 route: `${PATHS.energySavingOverview}/${PATHS.dataQualityAndSteadyStateReport}`,
             },
             {
                 key: "sidebarMenu.energy-simulation.energy-simulation-results",
                 label: "M&V基準線",
-                icon: <SidebarStepIcon step={4} status="notStarted" />,
+                completion: { source: "baseline", check: hasModelResults },
+                icon: <SidebarStepIcon step={4} />,
+                step: 4,
                 route: `${PATHS.energySavingOverview}/${PATHS.mAndVBaseline}`,
                 // disabled: true,
-
             },
             {
                 key: "sidebarMenu.energy-simulation.energy-simulation-report",
                 label: "模擬報告",
+                completion: {
+                    source: "readiness",
+                    check: (readiness) => Boolean(readiness.tabs.tab5?.is_completed),
+                },
                 icon: <SidebarStepIcon step={5} />,
+                step: 5,
                 route: `${PATHS.energySavingOverview}/${PATHS.simulationResultReport}`,
                 // disabled: true,
 

@@ -22,7 +22,8 @@ export const FullPlantSummary = ({ data, loading }: { data?: FullPlantResponse; 
     const deltaChip = (value: number, unit: string, digits: number) => (
         <Chip
             size="small"
-            color={value < 0 ? "success" : value > 0 ? "error" : "default"}
+            // color={"primary"}
+            sx={{ backgroundColor: "grey.100" }}
             icon={value < 0 ? <ArrowDownwardRoundedIcon /> : value > 0 ? <ArrowUpwardRoundedIcon /> : undefined}
             label={`${new Intl.NumberFormat(i18n.resolvedLanguage, {
                 minimumFractionDigits: digits,

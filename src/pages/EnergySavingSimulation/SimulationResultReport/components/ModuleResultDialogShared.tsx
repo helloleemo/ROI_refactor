@@ -28,6 +28,7 @@ import { alpha, type Theme } from "@mui/material/styles";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AssessmentItem, ControlLogicItems } from "@/api/types/simulationDiagnostics";
+import InstructionInfo from "@/components/InstructionInfo";
 
 type ResultI18nPrefix = "simulationResultReport.moduleAResult" | "simulationResultReport.moduleBResult" | "simulationResultReport.moduleCResult";
 type StatusI18nPrefix = Exclude<ResultI18nPrefix, "simulationResultReport.moduleAResult">;
@@ -384,9 +385,12 @@ export const ModuleResultDialog = ({ open, onClose, title, moduleName, i18nPrefi
                                         })}
                                     >
                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
-                                            <Typography variant="body2" sx={{ color: "grey.600", fontWeight: 600, overflowWrap: "anywhere" }}>
-                                                {t(`${i18nPrefix}.${metric.key}`)}
-                                            </Typography>
+                                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                <Typography variant="body2" sx={{ color: "grey.600", fontWeight: 600, overflowWrap: "anywhere" }}>
+                                                    {t(`${i18nPrefix}.${metric.key}`)}
+                                                </Typography>
+                                                <InstructionInfo title={t("simulationResultReport.moduleAResult.savingsScopeInfo")} size={16} padding={0.5} />
+                                            </Box>
                                             <Box
                                                 aria-hidden="true"
                                                 sx={{ display: "grid", placeItems: "center", width: 36, height: 36, flexShrink: 0, borderRadius: 1.5, color: getAccentColor, bgcolor: getAccentTint }}

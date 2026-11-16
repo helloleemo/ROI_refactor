@@ -1,4 +1,4 @@
-import type { ProjectCreateRequest, ProjectDuplicateRequest, ProjectInfo, ProjectListItem, ProjectUpdateRequest } from "../types/project"
+import type { ProjectCreateRequest, ProjectDuplicateRequest, ProjectInfo, ProjectListItem, ProjectReadinessResponse, ProjectUpdateRequest } from "../types/project"
 import { API_ENDPOINTS, DELETE, GET, POST, PUT } from "../base"
 
 
@@ -36,7 +36,13 @@ export const ProjectService = {
             endpoint: API_ENDPOINTS.PROJECT.DUPLICATE,
             body: body
         })
+    },
+    READINESS: async (path: string) => {
+        return GET<ProjectReadinessResponse>({
+            endpoint: API_ENDPOINTS.PROJECT.GET_READINESS(path)
+        })
     }
+
 
 
 }

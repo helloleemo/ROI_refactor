@@ -14,7 +14,7 @@ export interface TagMapping {
     ct_mappings: CoolingTowerPowerMapping[],
     pump_mappings?: PumpMappings | null,
     load_mappings: LoadMapping[],
-    calculation_results: CalculationResults,
+    calculation_results: CalculationResults | null,
     updated_at: string
 }
 

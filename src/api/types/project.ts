@@ -35,3 +35,19 @@ export interface ProjectDuplicateRequest {
     name: string;
     description: string;
 }
+
+export interface ProjectReadinessResponse {
+
+    project_id: CommonIdType,
+    all_completed: boolean,
+    tabs: Record<string, tabTypes>
+}
+
+type tabTypes = {
+    tab_id: CommonIdType,
+    key: string,
+    name: string,
+    is_completed: boolean,
+    summary: string,
+    details: Record<string, any>
+}

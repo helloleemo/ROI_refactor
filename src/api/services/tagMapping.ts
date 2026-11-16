@@ -3,9 +3,11 @@ import type { CalculateLoad, PatchTagMapping, RequestTagMapping, TagMapping } fr
 import { GET, PATCH, POST, PUT } from "../base";
 
 export const tagMappingService = {
-    get: async () => {
+    get: async (signal?: AbortSignal, projectId?: string) => {
         return GET<TagMapping>({
-            endpoint: API_ENDPOINTS.TAG_MAPPING.TAG_MAPPING
+            endpoint: API_ENDPOINTS.TAG_MAPPING.TAG_MAPPING,
+            signal,
+            projectId,
 
         });
 

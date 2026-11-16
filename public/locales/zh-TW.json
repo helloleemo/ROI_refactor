@@ -60,6 +60,7 @@
             "view": "檢視結果",
             "savedEnergy": "預期節省耗電",
             "savingsRate": "水力系統節能率",
+            "savingsScopeInfo": "此節能率比較範疇包含：一次泵 (CHP) + 二次泵 (ZP) 系統總耗電量",
             "zp": "二次泵系統 (ZP) 效益評估",
             "chp": "一次泵系統 (CHP) 效益評估",
             "overall": "水泵系統總結 (Overall)",
@@ -209,6 +210,8 @@
         "warning": {}
     },
     "sidebarMenu": {
+        "progress_loading": "正在載入步驟狀態",
+        "progress_load_failed": "無法載入步驟狀態，請重新整理頁面。",
         "overview": {
             "label": "總覽",
             "overview-kpi": "KPI總覽",

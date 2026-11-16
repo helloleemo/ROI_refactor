@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
+import ErrorOutline from "@mui/icons-material/ErrorOutlineOutlined";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import {
     Box,
+    CircularProgress,
     Collapse,
     Drawer,
     IconButton,
@@ -12,11 +14,18 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Tooltip,
     Typography,
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MenuItem, type MenuItemProps } from "@/mock/sidebar";
 import { useTranslation } from "react-i18next";
+import { useProject } from "@/contexts/ProjectContext";
+import { useMAndVBaseline } from "@/hooks/useMAndVBaseline";
+import { useReadiness } from "@/hooks/useReadiness";
+import { useTagMapping } from "@/hooks/useTagMapping";
+import { SidebarStepIcon, type StepStatus } from "@/components/layout/SidebarStepIcon";
+import { hasUploadedCsv } from "@/utils/readiness";
 
 const FIRST_COLLAPSED_WIDTH = 72;
 const FIRST_EXPANDED_WIDTH = 220;
@@ -58,6 +67,13 @@ const Sidebar2 = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const { currentProject } = useProject();
+    const projectId = currentProject ? String(currentProject.id) : "";
+    const { data: readiness } = useReadiness(projectId);
+    const tagMappingQuery = useTagMapping(projectId);
+    const { data: tagMapping } = tagMappingQuery;
+    const canLoadBaseline = Boolean(projectId && tagMapping && hasUploadedCsv(tagMapping)) && !tagMappingQuery.isError;
+    const baselineQuery = useMAndVBaseline(projectId, canLoadBaseline);
     // const { query: { data } } = useUiTextsNested("sidebarMenu")
     // console.log("data", data, isLoading, isError);
     // const getMenuLabel = (keys: string[], fallback: string) => {
@@ -90,6 +106,58 @@ const Sidebar2 = () => {
 
     const activeFirstLevelItem = MenuItem.find((item) => item.key === activeFirstLevelKey) ?? null;
     const secondMenus = activeFirstLevelItem?.children ?? [];
+    const isStepCompleted = (item: MenuItemProps) => {
+        const completion = item.completion;
+        if (!completion) return false;
+
+        if (completion.source === "tagMapping") {
+            return Boolean(tagMapping && completion.check(tagMapping));
+        }
+
+        if (completion.source === "baseline") {
+            return Boolean(canLoadBaseline && baselineQuery.data && completion.check(baselineQuery.data));
+        }
+
+        return Boolean(readiness && completion.check(readiness));
+    };
+    const getMenuIcon = (item: MenuItemProps) => {
+        if (item.step === undefined || !item.completion) {
+            return item.icon;
+        }
+
+        let queryStatus: { isFetching: boolean; isError: boolean } | undefined;
+        if (item.completion.source === "tagMapping") {
+            queryStatus = tagMappingQuery;
+        } else if (item.completion.source === "baseline") {
+            if (tagMappingQuery.isFetching || tagMappingQuery.isError) {
+                queryStatus = tagMappingQuery;
+            } else if (canLoadBaseline) {
+                queryStatus = baselineQuery;
+            }
+        }
+
+        if (queryStatus) {
+            if (queryStatus.isFetching) {
+                return (
+                    <Tooltip title={t("sidebarMenu.progress_loading")}>
+                        <CircularProgress size={18} aria-label={t("sidebarMenu.progress_loading")} />
+                    </Tooltip>
+                );
+            }
+            if (queryStatus.isError) {
+                const message = t("sidebarMenu.progress_load_failed");
+                return (
+                    <Tooltip title={message}>
+                        <ErrorOutline color="error" fontSize="small" titleAccess={message} />
+                    </Tooltip>
+                );
+            }
+        }
+
+        const status: StepStatus = isStepCompleted(item) ? "completed" : "notStarted";
+
+        return <SidebarStepIcon step={item.step} status={status} />;
+    };
     const activeFirstLevelLabel = activeFirstLevelItem
         ? t(activeFirstLevelItem.key, { defaultValue: activeFirstLevelItem.label })
         : "";
@@ -289,7 +357,7 @@ const Sidebar2 = () => {
                                                             minWidth: 32,
                                                             cursor: "pointer",
 
-                                                        }}>{menu.icon}</ListItemIcon>
+                                                        }}>{getMenuIcon(menu)}</ListItemIcon>
                                                         <ListItemText
                                                             primary={
                                                                 <Typography sx={{
@@ -313,7 +381,7 @@ const Sidebar2 = () => {
                                                     >
 
 
-                                                        <ListItemIcon sx={{ minWidth: 32, cursor: "pointer" }}>{menu.icon}</ListItemIcon>
+                                                        <ListItemIcon sx={{ minWidth: 32, cursor: "pointer" }}>{getMenuIcon(menu)}</ListItemIcon>
                                                         <ListItemText
                                                             primary={<Typography sx={{ fontSize: 14, cursor: "pointer" }}>{t(menu.key, { defaultValue: menu.label })}</Typography>}
                                                         />
@@ -329,7 +397,7 @@ const Sidebar2 = () => {
                                                                     onClick={() => handleThirdLevelClick(menu, child)}
                                                                     sx={{ mb: 0.5, cursor: "pointer" }}
                                                                 >
-                                                                    <ListItemIcon sx={{ minWidth: 28, cursor: "pointer" }}>{child.icon}</ListItemIcon>
+                                                                    <ListItemIcon sx={{ minWidth: 28, cursor: "pointer" }}>{getMenuIcon(child)}</ListItemIcon>
                                                                     <ListItemText
                                                                         primary={<Typography sx={{ fontSize: 13, cursor: "pointer" }}>{t(child.key, { defaultValue: child.label })}</Typography>}
                                                                     />

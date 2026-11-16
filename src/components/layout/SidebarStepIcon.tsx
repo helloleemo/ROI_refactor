@@ -1,3 +1,4 @@
+import CheckIcon from "@mui/icons-material/Check";
 import { Box } from "@mui/material";
 
 export type StepStatus = "notStarted" | "completed"
@@ -11,10 +12,9 @@ export const stepStatusColors = {
 } satisfies Record<StepStatus, { background: string; foreground: string }>;
 
 export const SidebarStepIcon = ({
-    step,
     status = "notStarted",
 }: {
-    step: number;
+    step?: number;
     status?: StepStatus;
 }) => {
     const colors = stepStatusColors[status];
@@ -24,8 +24,8 @@ export const SidebarStepIcon = ({
             component="span"
             aria-hidden="true"
             sx={{
-                width: 24,
-                height: 24,
+                width: 20,
+                height: 20,
                 flexShrink: 0,
                 display: "inline-flex",
                 alignItems: "center",
@@ -43,7 +43,7 @@ export const SidebarStepIcon = ({
                 },
             }}
         >
-            {step}
+            <CheckIcon sx={{ fontSize: 16 }} />
         </Box>
     );
 };

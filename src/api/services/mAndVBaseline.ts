@@ -3,9 +3,11 @@ import type { DeepDiveChillerResponse, DeepDivePumpResponse, DeepDiveTowerRespon
 
 
 export const mAndVBaselineService = {
-    get: async () => {
+    get: async (signal?: AbortSignal, projectId?: string) => {
         return GET<MAndVBaseline>({
             endpoint: API_ENDPOINTS.M_AND_V_BASELINE.BASELINE,
+            signal,
+            projectId,
         })
     },
 

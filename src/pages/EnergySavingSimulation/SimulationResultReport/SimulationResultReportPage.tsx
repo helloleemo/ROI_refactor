@@ -118,7 +118,6 @@ export const SimulationResultReportPage = () => {
                     // disabled={isLoading("loadReport")}
                     startIcon={<AutoStoriesRoundedIcon />}
                 >
-
                     {t("simulationResultReport.instructions")}
                 </Button>
             </Box>

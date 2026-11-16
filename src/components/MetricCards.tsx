@@ -111,6 +111,8 @@ const MetricCards = ({ items, locale, loading = false, startIndex = 0, columns =
                                         <Chip
                                             sx={{
                                                 height: 24,
+                                                backgroundColor: "grey.100"
+
                                             }}
                                             label={`${getSysDesignChwDtValue()} °C`}
                                         />
@@ -119,10 +121,32 @@ const MetricCards = ({ items, locale, loading = false, startIndex = 0, columns =
                                         <Chip
                                             sx={{
                                                 height: 24,
+                                                backgroundColor: "grey.100"
+
                                             }}
                                             label={`${getSysDesignCwDtValue()} °C`}
                                         />
                                     )}
+                                    {/* {
+                                        item.key === "sys_savings_pct" && !loading && (
+                                            <Chip
+                                                sx={{
+                                                    height: 24,
+                                                }}
+                                                label={`${item.value} %`}
+                                            />
+                                        )
+                                    }
+                                    {
+                                        item.key === "diff_kw_per_rt" && !loading && (
+                                            <Chip
+                                                sx={{
+                                                    height: 24,
+                                                }}
+                                                label={`${item.value} kW/RT`}
+                                            />
+                                        )
+                                    } */}
                                 </Box>
                                 {!loading && item.footer != null && <Box sx={{ mt: 1 }}>{item.footer}</Box>}
                             </CardContent>

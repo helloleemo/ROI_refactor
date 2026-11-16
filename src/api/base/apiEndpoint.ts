@@ -93,7 +93,8 @@ export const API_ENDPOINTS = {
         LIST: "project/list",
         UPDATE: "project/",
         INFO: (id: CommonIdType) => `project/${id}`,
-        DUPLICATE: `project/duplicate`
+        DUPLICATE: `project/duplicate`,
+        GET_READINESS: (project_id: CommonIdType) => `project/${project_id}/readiness`
     },
 
 
