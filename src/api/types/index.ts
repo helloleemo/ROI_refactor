@@ -1,4 +1,4 @@
-export type { ImportFile } from "./importFile";
+export type { ImportFile, RejectedTagResponse } from "./importFile";
 export type { StatusTypes } from "./shared";
 export type { TagData, TagValueParam, TagValueResponse } from "./tagData";
 export type {

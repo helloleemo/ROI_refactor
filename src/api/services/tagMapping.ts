@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from "@/api/base/apiEndpoint";
-import type { CalculateLoad, PatchTagMapping, RequestTagMapping, TagMapping } from "../types/tagMapping";
+import type { CalculateLoad, cleaningReason, CleaningLogsResponse, PatchTagMapping, RequestTagMapping, TagMapping } from "../types/tagMapping";
 import { GET, PATCH, POST, PUT } from "../base";
 
 export const tagMappingService = {
@@ -33,6 +33,23 @@ export const tagMappingService = {
         return POST<void>({
             endpoint: API_ENDPOINTS.TAG_MAPPING.TAG_MAPPING_RESET,
         });
-    }
+    },
+    cleaningLogs: async (reason?: cleaningReason, page = 1, pageSize = 1000, signal?: AbortSignal, projectId?: string) => {
+        return GET<CleaningLogsResponse>({
+            endpoint: API_ENDPOINTS.TAG_MAPPING.CLEANING_LOGS,
+            query: {
+                reason,
+                page,
+                page_size: pageSize
+            },
+            signal,
+            projectId,
+        });
+    },
+    exportCsv: async () => {
+        return GET({
+            endpoint: API_ENDPOINTS.TAG_MAPPING.EXPORT_CSV,
+        });
+    },
 
 }

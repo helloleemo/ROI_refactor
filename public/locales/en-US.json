@@ -424,6 +424,10 @@
     },
     "projectCsv": {
         "title": "Project CSV",
+        "rejected_tags": "Rejected columns",
+        "rejected_tags_hint": "If any points were excluded, click the button on the right to see details.",
+        "rejected_tags_load_error": "Unable to load rejected columns",
+        "retry": "Retry",
         "view_upload_format": "View upload format",
         "template_title": "CSV Upload Format",
         "template_image_alt": "Example of project CSV columns and timestamp rows",
@@ -563,7 +567,7 @@
         "energy_threshold": "Energy Balance Threshold",
         "save_failed": "Failed to save settings. Please try again later.",
         "param_settings": "Parameter Settings",
-        "param_settings_title": "Modeling Parameter Settings",
+        "param_settings_title": "Regression Parameter Setting",
         "x1": "Independent Variable X1",
         "x2": "Independent Variable X2 (Optional)",
         "y": "Dependent Variable Y",
@@ -640,13 +644,27 @@
         "refresh": "Refresh",
         "load_failed": "Unable to load the report. Please try again.",
         "retry": "Retry",
+        "cleaning_logs": {
+            "title": "View Excluded Values",
+            "load_failed": "Unable to load excluded values.",
+            "empty": "No excluded values",
+            "time": "Time",
+            "reason": "Reason",
+            "code": "Code",
+            "rt": "Load (RT)",
+            "system_kw": "System Power (kW)",
+            "kw_rt": "Efficiency (kW/RT)",
+            "rows_per_page": "Rows per page:",
+            "displayed_rows": "{{from}}–{{to}} of {{count}}",
+            "displayed_rows_unknown": "{{from}}–{{to}} of more than {{to}}"
+        },
         "info": {
             "total_kwh": "The sum of all equipment energy consumption multiplied by the data sampling interval.",
             "total_rth": "The total load (refrigeration ton-hours) calculated from the system chilled-water temperature difference and total flow, multiplied by the data sampling interval.",
             "avg_kw_rt": "Total energy consumption (kWh) divided by total load (RTh). A lower value indicates a more energy-efficient system.",
-            "avg_plr": "The average system load during operation (728.7 RT) divided by the total system design cooling capacity (3800.0 RT).",
-            "avg_chw_dt": "Rated temperature difference: 7.0 °C. The average temperature difference between chilled-water return and supply while the chiller is operating.",
-            "avg_cw_dt": "Rated temperature difference: 7.0 °C. The average temperature difference between cooling-water return and supply while the chiller is operating."
+            "avg_plr": "The average system load during operation ({{avg_load_rt}} RT) divided by the total system design cooling capacity ({{sys_design_rt}} RT).",
+            "avg_chw_dt": "Rated temperature difference: {{sys_design_chw_dt}} °C. The average temperature difference between chilled-water return and supply while the chiller is operating.",
+            "avg_cw_dt": "Rated temperature difference: {{sys_design_cw_dt}} °C. The average temperature difference between cooling-water return and supply while the chiller is operating."
         },
         "instruction": {
             "title": "Data Cleaning Rules",

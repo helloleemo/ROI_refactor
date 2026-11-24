@@ -153,7 +153,6 @@ export const ProjectCsvPage = () => {
                         </Box>
                     </Collapse>
                 </Paper>
-
                 <Paper
                     variant="outlined"
                     sx={(theme) => ({

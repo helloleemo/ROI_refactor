@@ -424,6 +424,10 @@
     },
     "projectCsv": {
         "title": "專案CSV",
+        "rejected_tags": "剔除欄位列表",
+        "rejected_tags_hint": "若有剔除的點位，可點擊右側按鈕看詳情。",
+        "rejected_tags_load_error": "無法載入剔除欄位",
+        "retry": "重試",
         "view_upload_format": "檢視上傳格式",
         "template_title": "CSV 上傳格式",
         "template_image_alt": "專案 CSV 欄位與時間資料範例",
@@ -563,7 +567,7 @@
         "energy_threshold": "能量平衡門檻",
         "save_failed": "儲存設定失敗，請稍後再試。",
         "param_settings": "參數設定",
-        "param_settings_title": "建模參數設定",
+        "param_settings_title": "回歸參數設定",
         "x1": "自變數 X1",
         "x2": "自變數 X2 (選填)",
         "y": "應變數 Y",
@@ -640,13 +644,27 @@
         "refresh": "重新整理",
         "load_failed": "無法載入報告，請重新整理。",
         "retry": "重試",
+        "cleaning_logs": {
+            "title": "檢視剔除值",
+            "load_failed": "無法載入剔除值。",
+            "empty": "沒有剔除值",
+            "time": "時間",
+            "reason": "剔除原因",
+            "code": "代碼",
+            "rt": "負載 (RT)",
+            "system_kw": "系統功率 (kW)",
+            "kw_rt": "能效 (kW/RT)",
+            "rows_per_page": "每頁筆數：",
+            "displayed_rows": "第 {{from}}–{{to}} 筆，共 {{count}} 筆",
+            "displayed_rows_unknown": "第 {{from}}–{{to}} 筆，共超過 {{to}} 筆"
+        },
         "info": {
             "total_kwh": "所有設備之耗電量加總，乘上資料取樣時間間隔。",
             "total_rth": "依據系統冰水溫差與總流量計算之總負載(冷凍噸)，乘上資料取樣時間間隔。",
             "avg_kw_rt": "總耗電量(kWh)除以總負載(RTh)。數值越低代表系統越節能。",
-            "avg_plr": "運轉期間之平均系統負載 (728.7 RT) 除以 系統總設計冷量 (3800.0 RT)",
-            "avg_chw_dt": "額定溫差 7.0 °C。冰機運轉時，冰水回水與出水的平均溫差。",
-            "avg_cw_dt": "額定溫差 7.0 °C。冰機運轉時，冷卻水回水與出水的平均溫差。"
+            "avg_plr": "運轉期間之平均系統負載 ({{avg_load_rt}} RT) 除以 系統總設計冷量 ({{sys_design_rt}} RT)",
+            "avg_chw_dt": "額定溫差 {{sys_design_chw_dt}} °C。冰機運轉時，冰水回水與出水的平均溫差。",
+            "avg_cw_dt": "額定溫差 {{sys_design_cw_dt}} °C。冰機運轉時，冷卻水回水與出水的平均溫差。"
         },
         "instruction": {
             "title": "資料清洗機制說明",

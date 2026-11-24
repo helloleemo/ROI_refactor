@@ -54,6 +54,8 @@ type SystemKpisType = {
     total_rth: number,
     avg_kw_rt: number,
     avg_plr: number,
+    avg_load_rt?: number | null,
+    sys_design_rt?: number | null,
     avg_chw_dt: number,
     sys_design_chw_dt: number,
     avg_cw_dt: number | null,
@@ -117,4 +119,3 @@ export interface DeepDiveTowerResponse {
     plr_vs_approach: Record<string, any>[],
     power_vs_approach: Record<string, any>[]
 }
-

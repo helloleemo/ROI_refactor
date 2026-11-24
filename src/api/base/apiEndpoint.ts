@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
         LIST: "data-import/list",
         UPLOAD: "data-import/upload/",
         DELETE: (upload_id: CommonIdType) => `data-import/${upload_id}`,
+        REJECTED_TAGS: (upload_id: CommonIdType) => `data-import/${upload_id}/rejected-tags`
     },
 
     // Get Tag Data
@@ -97,6 +98,7 @@ export const API_ENDPOINTS = {
         GET_READINESS: (project_id: CommonIdType) => `project/${project_id}/readiness`
     },
 
+    // 
 
     // Unit settins
     UNIT_SETTINGS: {
@@ -113,7 +115,9 @@ export const API_ENDPOINTS = {
         TAG_MAPPING: "tag-mapping",
         TAG_MAPPING_CELL_UPDATE: "tag-mapping/cell-update",
         TAG_MAPPING_CALCULATE: "tag-mapping/calculate",
-        TAG_MAPPING_RESET: "tag-mapping/reset"
+        TAG_MAPPING_RESET: "tag-mapping/reset",
+        CLEANING_LOGS: "tag-mapping/cleaning-logs",
+        EXPORT_CSV: "tag-mapping/cleaning-logs/export-csv"
     },
 
     // M&V Baseline
@@ -137,5 +141,4 @@ export const API_ENDPOINTS = {
         MODULE_D: "simulation/module-d",
         FULL_PLANT: "simulation/full-plant"
     }
-
 }

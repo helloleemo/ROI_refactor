@@ -136,7 +136,21 @@ export interface DataQuality {
     final_valid_len: number,
     yield_rate: number,
     nan_dropped: number,
-    outlier_dropped: number
+    outlier_dropped: number,
+    pulse_zeroed_rows: number,
+    drop_reasons: {
+        reason: number,
+        code: string,
+        label: string,
+        count: number
+    }[],
+    filter_bounds: {
+        rt_upper: number,
+        kw_upper: number,
+        iqr_applied: boolean,
+        iqr_lower: number,
+        iqr_upper: number
+    }
 }
 
 export interface SystemKpis {
@@ -144,10 +158,13 @@ export interface SystemKpis {
     total_rth: number,
     avg_kw_rt: number,
     avg_plr: number,
-    avg_chw_dt: number,
+    avg_chw_dt: number | null,
     sys_design_chw_dt: number,
-    avg_cw_dt: number,
-    sys_design_cw_dt: number
+    avg_cw_dt: number | null,
+    sys_design_cw_dt: number,
+    sys_is_enabled: boolean,
+    avg_load_rt: number,
+    sys_design_rt: number
 }
 
 export interface EnergyBreakdown {
@@ -161,3 +178,27 @@ export interface PieChart {
     labels: string[],
     values: number[]
 }
+
+export interface CleaningLogsResponse {
+    total: number,
+    page: number,
+    page_size: number,
+    data: {
+        time: string,
+        reason: typeof cleaningReason[keyof typeof cleaningReason],
+        code: string,
+        label: string,
+        rt: number,
+        system_kw: number,
+        kw_rt: number
+    }[]
+}
+// 1=RT_NON_POSITIVE, 2=RT_OVER_DESIGN, 3=KW_NON_POSITIVE, 4=KW_OVER_DESIGN, 5=IQR_OUTLIER
+const cleaningReason = {
+    RT_NON_POSITIVE: 1,
+    RT_OVER_DESIGN: 2,
+    KW_NON_POSITIVE: 3,
+    KW_OVER_DESIGN: 4,
+    IQR_OUTLIER: 5
+} as const;
+export type cleaningReason = 1 | 2 | 3 | 4 | 5;

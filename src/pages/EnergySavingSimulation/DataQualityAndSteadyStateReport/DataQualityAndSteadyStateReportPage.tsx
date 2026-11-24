@@ -1,5 +1,5 @@
 import SectionLayout from "@/components/gridLayout/SectionLayout";
-import { Alert, Box, Button, Chip, CircularProgress, Collapse, Divider, Paper, Typography } from "@mui/material";
+import { Box, Button, Chip, CircularProgress, Collapse, Divider, Paper, Typography } from "@mui/material";
 import MetricCards, { type MetricItem } from "@/components/MetricCards";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
@@ -13,6 +13,7 @@ import type { CalculateLoad } from "@/api/types/tagMapping";
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import useOpenDialog from "@/hooks/useOpenDialog";
 import DataCleaningInstructionDialog from "./components/DataCleaningInstructionDialog";
+import CleaningLogsDialog from "./components/CleaningLogsDialog";
 
 
 interface ReportSectionProps {
@@ -85,7 +86,8 @@ const DataQualityAndSteadyStateReportPage = () => {
     const [reportData, setReportData] = useState<CalculateLoad>();
     const [reportStatus, setReportStatus] = useState<"loading" | "ready" | "error">("loading");
     const { open, closeDialog, openDialog } = useOpenDialog({
-        instruction: false
+        instruction: false,
+        cleaningLogs: false,
     })
 
     const loadReport = async () => {
@@ -111,14 +113,25 @@ const DataQualityAndSteadyStateReportPage = () => {
     const text = (key: string) =>
         t(`data_quality_and_steady_state_report.${key}`);
 
-    const formatNumber = (value: number | null | undefined) => {
+    const formatNumber = (value: number | null | undefined, maximumFractionDigits = 2) => {
         if (value == null || !Number.isFinite(value)) {
             return "-";
         }
 
         return new Intl.NumberFormat(i18n.resolvedLanguage, {
-            maximumFractionDigits: 2,
+            maximumFractionDigits,
         }).format(value);
+    };
+
+    const systemKpis = reportData?.system_kpis;
+    const isSystemDisabled = systemKpis?.sys_is_enabled === false;
+
+    const getTemperatureValue = (value: number | null | undefined): number | null => {
+        if (isSystemDisabled || value == null) {
+            return null;
+        }
+
+        return Number(value.toFixed(1));
     };
 
     const qualityMetrics: MetricItem[] = [
@@ -132,12 +145,22 @@ const DataQualityAndSteadyStateReportPage = () => {
 
     const systemMetrics: MetricItem[] = [
         { key: "total_kwh", label: t("data_quality_and_steady_state_report.total_kwh"), value: Number((reportData?.system_kpis.total_kwh)?.toFixed(1)), unit: "kWh" },
-        { key: "total_rth", label: t("data_quality_and_steady_state_report.total_rth"), value: Number((reportData?.system_kpis.total_rth)?.toFixed(1)), unit: "RTh" },
-        { key: "avg_kw_rt", label: t("data_quality_and_steady_state_report.avg_kw_rt"), value: Number((reportData?.system_kpis.avg_kw_rt)?.toFixed(1)), unit: "kW/RT" },
+        { key: "total_rth", label: t("data_quality_and_steady_state_report.total_rth"), value: reportData?.system_kpis.total_rth, unit: "RTh" },
+        { key: "avg_kw_rt", label: t("data_quality_and_steady_state_report.avg_kw_rt"), value: reportData?.system_kpis.avg_kw_rt, unit: "kW/RT" },
         { key: "avg_plr", label: t("data_quality_and_steady_state_report.avg_plr"), value: Number((reportData?.system_kpis.avg_plr)?.toFixed(1)), unit: "" },
-        { key: "avg_chw_dt", label: t("data_quality_and_steady_state_report.avg_chw_dt"), value: Number((reportData?.system_kpis.avg_chw_dt)?.toFixed(1)), unit: "°C" },
+        {
+            key: "avg_chw_dt",
+            label: t("data_quality_and_steady_state_report.avg_chw_dt"),
+            value: getTemperatureValue(systemKpis?.avg_chw_dt),
+            unit: isSystemDisabled ? undefined : "°C",
+        },
         { key: "sys_design_chw_dt", label: t("data_quality_and_steady_state_report.sys_design_chw_dt"), value: Number((reportData?.system_kpis.sys_design_chw_dt)?.toFixed(1)), unit: "°C" },
-        { key: "avg_cw_dt", label: t("data_quality_and_steady_state_report.avg_cw_dt"), value: Number((reportData?.system_kpis.avg_cw_dt)?.toFixed(1)), unit: "°C" },
+        {
+            key: "avg_cw_dt",
+            label: t("data_quality_and_steady_state_report.avg_cw_dt"),
+            value: getTemperatureValue(systemKpis?.avg_cw_dt),
+            unit: isSystemDisabled ? undefined : "°C",
+        },
         { key: "sys_design_cw_dt", label: t("data_quality_and_steady_state_report.sys_design_cw_dt"), value: Number((reportData?.system_kpis.sys_design_cw_dt)?.toFixed(1)), unit: "°C" },
     ];
 
@@ -154,7 +177,7 @@ const DataQualityAndSteadyStateReportPage = () => {
             id: index,
             category: item.category,
             total_kwh: `${formatNumber(item.total_kwh)} kWh`,
-            avg_kw_rt: `${formatNumber(item.avg_kw_rt)} kW/RT`,
+            avg_kw_rt: `${formatNumber(item.avg_kw_rt, 3)} kW/RT`,
             percentage: `${formatNumber(item.percentage)}%`,
         }))
         : [];
@@ -235,15 +258,24 @@ const DataQualityAndSteadyStateReportPage = () => {
                                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
                                     {text("data_quality")}
                                 </Typography>
-                                <Button
-                                    onClick={() => openDialog("instruction")}
-                                    variant="outlined"
-                                    size="small"
-                                    startIcon={<AutoStoriesRoundedIcon />}
-                                >
+                                <Box sx={{ display: "flex", gap: 2 }}>
+                                    <Button
+                                        onClick={() => openDialog("cleaningLogs")}
+                                        variant="outlined"
+                                        size="small"
+                                    >
+                                        {text("cleaning_logs.title")}
+                                    </Button>
+                                    <Button
+                                        onClick={() => openDialog("instruction")}
+                                        variant="outlined"
+                                        size="small"
+                                        startIcon={<AutoStoriesRoundedIcon />}
+                                    >
 
-                                    {t("simulationResultReport.instructions")}
-                                </Button>
+                                        {t("simulationResultReport.instructions")}
+                                    </Button>
+                                </Box>
                             </Box>
                             {(reportStatus !== "error" || reportData) && (
                                 <>
@@ -256,7 +288,7 @@ const DataQualityAndSteadyStateReportPage = () => {
                                 {text("system_kpis")}
                             </Typography>
                             {(reportStatus !== "error" || reportData) && (
-                                <MetricCards items={systemMetrics} locale={i18n.resolvedLanguage} loading={reportStatus === "loading"} startIndex={qualityMetrics.length} />
+                                <MetricCards items={systemMetrics} locale={i18n.resolvedLanguage} loading={reportStatus === "loading"} startIndex={qualityMetrics.length} infoValues={systemKpis} />
                             )}
                         </Box>
                     </Box>
@@ -273,7 +305,16 @@ const DataQualityAndSteadyStateReportPage = () => {
                             disableRowSelectionOnClick
                             columnHeaderHeight={48}
                             rowHeight={52}
-                            sx={{ height: 360, width: "100%", minWidth: 0, flex: 2 }}
+                            getRowClassName={(params) => params.isLastVisible ? "last-row" : ""}
+                            sx={{
+                                height: 360,
+                                width: "100%",
+                                minWidth: 0,
+                                flex: 2,
+                                "& .last-row .MuiDataGrid-cell": {
+                                    fontWeight: 700,
+                                },
+                            }}
                         />
                     </Box>
                 </ReportSection>
@@ -282,6 +323,9 @@ const DataQualityAndSteadyStateReportPage = () => {
                 open={open.instruction}
                 onClose={() => closeDialog("instruction")}
             />
+            {open.cleaningLogs && (
+                <CleaningLogsDialog onClose={() => closeDialog("cleaningLogs")} />
+            )}
         </SectionLayout>
     );
 }

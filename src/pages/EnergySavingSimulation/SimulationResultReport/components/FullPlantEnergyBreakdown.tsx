@@ -95,8 +95,16 @@ export const FullPlantEnergyBreakdown = ({ data }: { data: FullPlantResponse }) 
                     disableRowSelectionOnClick
                     columnHeaderHeight={48}
                     rowHeight={48}
+                    getRowClassName={(params) => params.isLastVisible ? "last-row" : ""}
                     localeText={{ noRowsLabel: t("common.no_data") }}
-                    sx={{ height: Math.max(200, Math.min(560, (rows.length + 1) * 48 + 2)), width: "100%", minWidth: 0 }}
+                    sx={{
+                        height: Math.max(200, Math.min(560, (rows.length + 1) * 48 + 2)),
+                        width: "100%", minWidth: 0,
+                        flex: 2,
+                        "& .last-row .MuiDataGrid-cell": {
+                            fontWeight: 800,
+                        },
+                    }}
                 />
             </Box>
         </Box>

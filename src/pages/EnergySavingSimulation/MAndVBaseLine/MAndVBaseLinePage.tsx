@@ -300,6 +300,7 @@ const MAndVBaseLinePage = () => {
                 locale={i18n.resolvedLanguage}
                 loading={baselineStatus === "loading"}
                 startIndex={startIndex}
+                infoValues={baseline?.system_kpis}
             />
         )
     );

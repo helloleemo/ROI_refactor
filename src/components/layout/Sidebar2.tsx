@@ -409,13 +409,11 @@ const Sidebar2 = () => {
                                             );
                                         })}
                                     </List>
-                                    <Typography sx={{ fontSize: 13, color: "grey.200", px: 2, py: 1 }}>aiot-roi-tool-1.0.7</Typography>
+                                    <Typography sx={{ fontSize: 13, color: "grey.200", px: 2, py: 1 }}>aiot-roi-tool-1.0.8</Typography>
                                 </Box>
                             ) : null}
                         </Box>
-
                     </Drawer>
-
                     <Box
                         sx={{
                             position: "fixed",
@@ -436,7 +434,6 @@ const Sidebar2 = () => {
                         >
                             {isSecondLevelCollapsed ? <ChevronRight fontSize="small" /> : <ChevronLeft fontSize="small" />}
                         </IconButton>
-
                     </Box>
                 </>
             ) : null}

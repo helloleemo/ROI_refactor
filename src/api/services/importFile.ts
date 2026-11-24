@@ -1,7 +1,7 @@
 
 import { GET, POST, DELETE } from "@/api/base/apiMethods";
 import { API_ENDPOINTS } from "@/api/base/apiEndpoint";
-import type { ImportFile } from "@/api/types";
+import type { ImportFile, RejectedTagResponse } from "@/api/types";
 import type { CommonIdType, DatasetType } from "@/api/types/shared";
 
 
@@ -27,6 +27,18 @@ const importFileService = {
         return DELETE({
             endpoint: API_ENDPOINTS.IMPORT_FILE.DELETE(upload_id),
         });
+    },
+    getRejectedTags: async (upload_id: CommonIdType): Promise<RejectedTagResponse> => {
+        const data = await GET<RejectedTagResponse & {
+            rejected_tags?: RejectedTagResponse["rejected"]
+        }>({
+            endpoint: API_ENDPOINTS.IMPORT_FILE.REJECTED_TAGS(upload_id),
+        });
+        const rejected = data.rejected ?? data.rejected_tags;
+        if (!Array.isArray(rejected)) {
+            throw new Error("Invalid rejected-tags response: expected rejected or rejected_tags to be an array.");
+        }
+        return { ...data, rejected };
     },
 }
 

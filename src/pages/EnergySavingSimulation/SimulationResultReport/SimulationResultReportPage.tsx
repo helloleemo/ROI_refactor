@@ -166,9 +166,9 @@ export const SimulationResultReportPage = () => {
                         )}
                     </Box>
                 </ReportSection>
+                {/* 全系統聯動模擬總結 */}
                 <FullPlantReport />
 
-                {/* 全系統聯動模擬總結 */}
 
             </Box>
 

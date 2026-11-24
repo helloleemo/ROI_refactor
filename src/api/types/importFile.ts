@@ -14,5 +14,15 @@ interface ImportFile {
     created_at: string
 }
 
-export type { ImportFile };
+interface RejectedTagResponse {
+    upload_id: CommonIdType,
+    file_name?: string,
+    total_tags?: number,
+    accepted_count?: number,
+    rejected?: {
+        tag: string,
+        reason: string
+    }[]
+}
 
+export type { ImportFile, RejectedTagResponse };

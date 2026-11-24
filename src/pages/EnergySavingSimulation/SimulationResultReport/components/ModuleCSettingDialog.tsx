@@ -2,7 +2,6 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SimulationModuleCRequest } from "@/api/types/simulationDiagnostics";
-import InstructionInfo from "@/components/InstructionInfo";
 
 const DEFAULT_PARAMS: SimulationModuleCRequest = {
     cwst_reset: true,
