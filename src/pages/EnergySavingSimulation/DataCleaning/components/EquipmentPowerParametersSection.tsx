@@ -1,19 +1,15 @@
 import { Box, MenuItem, Select, Typography } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PumpMappings } from "@/api/types/tagMapping";
-import { tagMappingService } from "@/api/services/tagMapping";
 import DataGridNoRowsOverlay from "@/components/DataGridNoRowsOverlay";
 
 interface EquipmentPowerParametersSectionProps {
     pumpMappings?: PumpMappings;
     tags: string[];
-    onMappingsChange: (mappings: PumpMappings, category: keyof PumpMappings, cellId: string) => void;
-    onLoading: (loading: boolean) => void;
-    onSaveError: (error: unknown, cellId: string) => void;
-    failedCells: string[];
-    loading: boolean;
+    onMappingsChange: (mappings: PumpMappings, category: keyof PumpMappings) => void;
+    disabled: boolean;
 }
 
 type PumpCategory = keyof PumpMappings;
@@ -32,16 +28,10 @@ const EquipmentPowerParametersSection = ({
     pumpMappings,
     tags,
     onMappingsChange,
-    onLoading,
-    onSaveError,
-    failedCells,
-    loading,
+    disabled,
 }: EquipmentPowerParametersSectionProps) => {
     const { t } = useTranslation();
     const [openTagCell, setOpenTagCell] = useState<string | null>(null);
-    const [saving, setSaving] = useState(false);
-    const savingRef = useRef(false);
-    const isSaving = loading || saving;
     const rows = categories.flatMap<PowerMappingRow>((category) => {
         if (category === "ct") {
             return (pumpMappings?.ct ?? []).map((mapping, index) => ({
@@ -66,58 +56,25 @@ const EquipmentPowerParametersSection = ({
     const unselected = t("dataCleaning.equipment_power_parameters.columns.unselected");
     const tagOptions = Array.from(new Set(tags.filter((tag) => tag !== "")));
 
-    const handleTagChange = async (row: PowerMappingRow, tagIndex: number, value: string) => {
-        const cellId = `${row.id}:${tagIndex}`;
-        if (
-            !pumpMappings ||
-            isSaving ||
-            savingRef.current ||
-            (!failedCells.includes(cellId) && (row.power_tags[tagIndex] ?? "") === value)
-        ) return;
-
+    const handleTagChange = (row: PowerMappingRow, tagIndex: number, value: string) => {
+        if (!pumpMappings || disabled || (row.power_tags[tagIndex] ?? "") === value) return;
         const { category, index } = row;
-        savingRef.current = true;
-        setSaving(true);
-        onLoading(true);
-        try {
-            if (category === "ct") {
-                const ctMappings = pumpMappings.ct.map((mapping, mappingIndex) => mappingIndex === index
-                    ? {
-                        ...mapping,
-                        power_tags: (mapping.power_tags ?? []).map((tag, currentIndex) =>
-                            currentIndex === tagIndex ? value || null : tag),
-                    }
-                    : mapping);
-                const savedData = await tagMappingService.update({ ct_mappings: ctMappings });
-                const savedMapping = savedData.ct_mappings?.[index];
-                const expectedTags = ctMappings[index].power_tags ?? [];
-                if (
-                    savedMapping?.equipment_name !== row.equipment_name ||
-                    savedMapping.power_tags?.length !== expectedTags.length ||
-                    !savedMapping.power_tags.every((tag, currentIndex) =>
-                        (tag ?? "") === (expectedTags[currentIndex] ?? ""))
-                ) {
-                    throw new Error(t("dataCleaning.error"));
+        if (category === "ct") {
+            const ct = pumpMappings.ct.map((mapping, mappingIndex) => mappingIndex === index
+                ? {
+                    ...mapping,
+                    power_tags: (mapping.power_tags ?? []).map((tag, currentIndex) =>
+                        currentIndex === tagIndex ? value || null : tag),
                 }
-                onMappingsChange({ ...pumpMappings, ct: savedData.ct_mappings }, category, cellId);
-            } else {
-                await tagMappingService.patchCell({
-                    category,
-                    target_id: row.equipment_name,
-                    field: "power_tag",
-                    value,
-                });
-                onMappingsChange({
-                    ...pumpMappings,
-                    [category]: pumpMappings[category].map((mapping, mappingIndex) => mappingIndex === index
-                        ? { ...mapping, power_tag: value }
-                        : mapping),
-                }, category, cellId);
-            }
-        } finally {
-            savingRef.current = false;
-            setSaving(false);
-            onLoading(false);
+                : mapping);
+            onMappingsChange({ ...pumpMappings, ct }, category);
+        } else {
+            onMappingsChange({
+                ...pumpMappings,
+                [category]: pumpMappings[category].map((mapping, mappingIndex) => mappingIndex === index
+                    ? { ...mapping, power_tag: value }
+                    : mapping),
+            }, category);
         }
     };
 
@@ -142,8 +99,6 @@ const EquipmentPowerParametersSection = ({
                     {row.power_tags.map((tag, tagIndex) => {
                         const field = row.category === "ct" ? `power_tag_${tagIndex + 1}` : "power_tag";
                         const cellValue = tag ?? "";
-                        const cellId = `${row.id}:${tagIndex}`;
-                        const failed = failedCells.includes(cellId);
                         return (
                             <Box key={tagIndex} sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
                                 {row.category === "ct" && <Typography sx={{ fontSize: 12, flexShrink: 0 }}>{tagIndex + 1}</Typography>}
@@ -154,13 +109,12 @@ const EquipmentPowerParametersSection = ({
                                         size="small"
                                         displayEmpty
                                         open
-                                        disabled={isSaving}
+                                        disabled={disabled}
                                         onClose={() => setOpenTagCell(null)}
                                         value={cellValue}
                                         inputProps={{ "aria-label": `${row.equipment_name} ${field}` }}
                                         onChange={(event) => {
-                                            void handleTagChange(row, tagIndex, event.target.value)
-                                                .catch((error: unknown) => onSaveError(error, cellId));
+                                            handleTagChange(row, tagIndex, event.target.value);
                                             setOpenTagCell(null);
                                         }}
                                         renderValue={(value) => value || unselected}
@@ -176,13 +130,12 @@ const EquipmentPowerParametersSection = ({
                                         type="button"
                                         aria-label={`${row.equipment_name} ${field}`}
                                         aria-haspopup="listbox"
-                                        aria-invalid={failed}
-                                        disabled={isSaving}
                                         onClick={() => setOpenTagCell(`${row.id}:${field}`)}
+                                        disabled={disabled}
                                         sx={{
                                             display: "flex", alignItems: "center", width: "100%", minWidth: 0,
                                             height: 34, p: 0, border: 0, bgcolor: "transparent",
-                                            color: "inherit", font: "inherit", textAlign: "left", cursor: isSaving ? "default" : "pointer",
+                                            color: "inherit", font: "inherit", textAlign: "left", cursor: disabled ? "default" : "pointer",
                                         }}
                                     >
                                         <Typography
@@ -192,7 +145,7 @@ const EquipmentPowerParametersSection = ({
                                             title={cellValue || unselected}
                                             sx={{
                                                 fontSize: cellValue ? "inherit" : "0.8rem",
-                                                color: failed ? "error.main" : cellValue ? "inherit" : "grey.200",
+                                                color: cellValue ? "inherit" : "grey.200",
                                                 fontStyle: cellValue ? "normal" : "italic",
                                             }}
                                         >

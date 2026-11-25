@@ -324,7 +324,10 @@ const DataQualityAndSteadyStateReportPage = () => {
                 onClose={() => closeDialog("instruction")}
             />
             {open.cleaningLogs && (
-                <CleaningLogsDialog onClose={() => closeDialog("cleaningLogs")} />
+                <CleaningLogsDialog
+                    onClose={() => closeDialog("cleaningLogs")}
+                    filterBounds={reportData?.data_quality.filter_bounds}
+                />
             )}
         </SectionLayout>
     );

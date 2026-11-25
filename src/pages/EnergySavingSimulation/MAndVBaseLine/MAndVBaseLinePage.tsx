@@ -33,6 +33,7 @@ import { PowerVsApproach } from "./components/PowerVsApproach";
 import ChartSectionLoader from "./components/ChartSectionLoader";
 import DataCleaningInstructionDialog from "../DataQualityAndSteadyStateReport/components/DataCleaningInstructionDialog";
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
+import InstructionInfo from "@/components/InstructionInfo";
 
 
 
@@ -400,16 +401,38 @@ const MAndVBaseLinePage = () => {
 
                 {/* 2 -  ipmvp_modeling*/}
                 <ReportSection title={t("mAndVBaseline.ipmvp_modeling")}>
-                    <Button
-                        // onClick={handleRefresh}
-                        variant="outlined"
-                        size="small"
-                        onClick={handldOpenParamsSettings}
-                        disabled={isLoading(loading.paramsLoading) || isSaving}
-                        startIcon={isLoading(loading.paramsLoading) || isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-                    >
-                        {t("mAndVBaseline.param_settings")}
-                    </Button>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, alignItems: "center" }}>
+                        <Button
+                            // onClick={handleRefresh}
+                            variant="outlined"
+                            size="small"
+                            onClick={handldOpenParamsSettings}
+                            disabled={isLoading(loading.paramsLoading) || isSaving}
+                            startIcon={isLoading(loading.paramsLoading) || isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
+                        >
+                            {t("mAndVBaseline.param_settings")}
+                        </Button>
+                        <Box
+                            component="dl"
+                            sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, m: 0, px: 1.5, py: 0.75, }}
+                        >
+                            {[
+                                { label: "R²", value: baseline?.model_results?.metrics.r2, unit: "" },
+                                { label: "CV(RMSE)", value: baseline?.model_results?.metrics.cv_rmse, unit: "%" },
+                                { label: "NMBE", value: baseline?.model_results?.metrics.nmbe, unit: "%" },
+                            ].map(({ label, value, unit }) => (
+                                <Box key={label} sx={{ display: "flex", alignItems: "baseline", gap: 0.5 }}>
+                                    <Typography component="dt" sx={{ fontSize: 12, color: "text.secondary" }}>
+                                        {label}
+                                    </Typography>
+                                    <Typography component="dd" sx={{ m: 0, fontSize: 14, fontWeight: 600, color: "text.primary", fontVariantNumeric: "tabular-nums" }}>
+                                        {value ?? "-"}{unit}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Box>
+                        <InstructionInfo title={baseline?.model_results?.metrics.formula || ""} />
+                    </Box>
 
                     <Box sx={{ mt: 2, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(1, minmax(0, 1fr))" }, gap: 2 }}>
 

@@ -1,41 +1,25 @@
 import OneSectionStyled from "@/components/gridLayout/SectionLayout";
 import ChillerMappingSection from "./components/ChillerMappingSection";
 import { Box, Button, CircularProgress, Collapse, Divider, Paper, Typography } from "@mui/material";
-import useLoading from "@/hooks/useLoading";
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TitleText from "@/components/TitleText";
 import { useTranslation } from "react-i18next";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import { tagMappingService } from "@/api/services/tagMapping";
-import type { PumpMappings, TagMapping } from "@/api/types/tagMapping";
+import type { TagMapping } from "@/api/types/tagMapping";
 import GlobalMappingSection from "./components/GlobalMappingSection";
 import { showToast } from "@/components/ToasterCustom";
 import EquipmentPowerParametersSection from "./components/EquipmentPowerParametersSection";
 import LoadMappingSection from "./components/LoadMappingSection";
 import useOpenDialog from "@/hooks/useOpenDialog";
 import PhysicalUnitAndSystemBoundarySettingDialog from "./components/PhysicalUnitAndSystemBoundarySettingDialog";
-import InstructionInfo from "@/components/InstructionInfo";
-
-const getPumpMappings = (data: TagMapping): PumpMappings => ({
-    chp: data.pump_mappings?.chp ?? data.chp_mappings ?? [],
-    zp: data.pump_mappings?.zp ?? data.zp_mappings ?? [],
-    cwp: data.pump_mappings?.cwp ?? data.cwp_mappings ?? [],
-    ct: data.pump_mappings?.ct ?? data.ct_mappings ?? [],
-});
+import { buildCleaningRequest, getPumpMappings } from "./draft";
+import type { CleaningSection, PercentageDrafts } from "./draft";
 
 export const DataCleaningPage = () => {
     const { t } = useTranslation();
-    const autoSavingIndicator = (
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            <CircularProgress size={16} aria-hidden="true" sx={{
-                color: "grey.300"
-            }} />
-            {t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.auto_saving")}
-        </Box>
-    );
     const { open, openDialog, closeDialog } = useOpenDialog({ physicalUnitAndBoundary: false });
     const [isSectionOpen, setIsSectionOpen] = useState<Record<string, boolean>>({
         environmentAndLoadParameters: false,
@@ -45,22 +29,10 @@ export const DataCleaningPage = () => {
 
     });
     const [tagMappingData, setTagMappingData] = useState<TagMapping | null>(null);
-    const [failedPowerCells, setFailedPowerCells] = useState<string[]>([]);
-    const equipmentPowerSaveError = failedPowerCells.length > 0;
-    const [contentChanged, setContentChanged] = useState<Record<string, boolean>>({
-        environmentAndLoadParameters: false,
-        chillerSensorMappingAndBoundaryConditions: false,
-        equipmentPowerParameters: false,
-    });
-    const {
-        isLoading,
-        startLoading,
-        stopLoading,
-        error,
-        setError,
-        isSaving,
-        setIsSaving
-    } = useLoading();
+    const [changedSections, setChangedSections] = useState<Set<CleaningSection>>(() => new Set());
+    const [percentageDrafts, setPercentageDrafts] = useState<PercentageDrafts>({});
+    const [isSaving, setIsSaving] = useState(false);
+    const savingRef = useRef(false);
 
     const handleSectionToggle = (section: string) => {
         setIsSectionOpen((previous) => ({
@@ -68,13 +40,8 @@ export const DataCleaningPage = () => {
         }));
     };
 
-    const setContentChangedForSection = (section: string, changed: boolean) => {
-        setContentChanged((previous) => ({ ...previous, [section]: changed }));        // if (section === "chillerSensorMappingAndBoundaryConditions") {
-        //     setIsSectionOpen((previous) => {
-        //         setTimeout(() => setIsSectionOpen((prev) => ({ ...prev, [section]: false })), 0);
-        //         return previous;
-        //     });
-        // }
+    const markChanged = (section: CleaningSection) => {
+        setChangedSections((previous) => new Set(previous).add(section));
     };
 
     const handleEnvironmentAndLoadParametersMappingChange = (key: keyof TagMapping["global_mapping"], tag: string) => {
@@ -88,58 +55,47 @@ export const DataCleaningPage = () => {
                 }
             };
         });
-        setContentChangedForSection("environmentAndLoadParameters", true);
+        markChanged("global");
     }
 
-    const handleError = (error: Error) => {
-        if (error) setError(true);
-        showToast(error.message, "error");
-    };
-
-    const handleSaveGlobalMapping = async () => {
-        if (!tagMappingData || isSaving) return;
-        console.log("Saving global mapping", tagMappingData.global_mapping);
+    const handleSave = async () => {
+        if (!tagMappingData || savingRef.current || changedSections.size === 0) return;
 
         try {
+            const request = buildCleaningRequest(tagMappingData, changedSections, percentageDrafts);
+            savingRef.current = true;
             setIsSaving(true);
-            const savedData = await tagMappingService.update({
-                upload_id: tagMappingData.upload_id,
-                // data_settings: tagMappingData.data_settings,
-                global_mapping: tagMappingData.global_mapping,
-                // chiller_mappings: tagMappingData.chiller_mappings,
-                // chp_mappings: tagMappingData.chp_mappings,
-                // zp_mappings: tagMappingData.zp_mappings,
-                // cwp_mappings: tagMappingData.cwp_mappings,
-                // ct_mappings: tagMappingData.ct_mappings,
-                // pump_mappings: tagMappingData.pump_mappings,
-                // load_mappings: tagMappingData.load_mappings,
-                // calculation_results: tagMappingData.calculation_results,
-            });
+            const savedData = await tagMappingService.update(request);
+            if (request.ct_mappings && !request.ct_mappings.every((mapping, index) => {
+                const saved = savedData.ct_mappings?.[index];
+                const expectedTags = mapping.power_tags ?? [];
+                return saved?.equipment_name === mapping.equipment_name &&
+                    (saved.power_tags ?? []).length === expectedTags.length &&
+                    expectedTags.every((tag, tagIndex) => (tag ?? "") === (saved.power_tags?.[tagIndex] ?? ""));
+            })) throw new Error(t("dataCleaning.error"));
             setTagMappingData(savedData);
-
-            showToast("Saved successfully", "success");
-            setContentChangedForSection("environmentAndLoadParameters", false);
-
+            setPercentageDrafts({});
+            setChangedSections(new Set());
+            showToast(t("dataCleaning.saved"), "success");
         } catch (error) {
-            showToast(error instanceof Error ? error.message : "Unable to save mapping", "error");
+            const message = error instanceof Error && error.message === "invalid-percentage"
+                ? t("MappingDiagram.invalid-number")
+                : error instanceof Error ? error.message : t("dataCleaning.error");
+            showToast(message, "error");
         } finally {
+            savingRef.current = false;
             setIsSaving(false);
-            setContentChangedForSection("environmentAndLoadParameters", false);
         }
-
-
     };
-
-
 
     const getData = async () => {
         try {
             const data = await tagMappingService.get();
             setTagMappingData(data);
-            console.log("data", data);
         }
         catch (error) {
             console.error(error);
+            showToast(error instanceof Error ? error.message : t("dataCleaning.error"), "error");
         }
     }
 
@@ -164,8 +120,26 @@ export const DataCleaningPage = () => {
                         {/* {file?.file_name ?? t("projectCsv.description")}1111 */}
                         {t("dataCleaning.file_change_notice")}
                     </Typography>
+                    {/* {changedSections.size > 0 && (
+                        <Typography sx={{ fontSize: 12, color: "error.main" }}>
+                            {t("dataCleaning.remember_to_save")}
+                        </Typography>
+                    )} */}
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexShrink: 0 }}>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={isSaving ? <CircularProgress size={16} color="inherit" sx={{ cursor: "pointer" }} /> : <SaveOutlinedIcon sx={{ cursor: "pointer" }} />}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            void handleSave();
+                        }}
+                        disabled={!tagMappingData || isSaving || changedSections.size === 0}
+                        sx={{ whiteSpace: "nowrap", }}
+                    >
+                        {t("common.save")}
+                    </Button>
                     <Button
                         sx={{
                             whiteSpace: "nowrap"
@@ -182,9 +156,11 @@ export const DataCleaningPage = () => {
             <PhysicalUnitAndSystemBoundarySettingDialog
                 open={open.physicalUnitAndBoundary}
                 onClose={() => closeDialog("physicalUnitAndBoundary")}
-                uploadId={tagMappingData?.upload_id}
                 dataSettings={tagMappingData?.data_settings}
-                onSaved={setTagMappingData}
+                onApply={(dataSettings) => {
+                    setTagMappingData((previous) => previous ? { ...previous, data_settings: dataSettings } : previous);
+                    markChanged("settings");
+                }}
             />
 
 
@@ -235,26 +211,11 @@ export const DataCleaningPage = () => {
                             }}>
                                 {t("dataCleaning.environment_and_load_parameters.title")}
                             </Typography>
-                            {/* <InstructionInfo title={t("instruction_info.auto_save")} size={16} padding={0} /> */}
                         </Box>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                             <Typography sx={{ fontSize: 14, color: "error.main", lineHeight: 1, cursor: "pointer" }}>
-                                {contentChanged.environmentAndLoadParameters && t("dataCleaning.remember_to_save")}
+                                {changedSections.has("global") && t("dataCleaning.remember_to_save")}
                             </Typography>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={isSaving ? <CircularProgress size={16} color="inherit" sx={{ cursor: "pointer" }} /> : <SaveOutlinedIcon sx={{ cursor: "pointer" }} />}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleSaveGlobalMapping();
-                                }}
-                                disabled={!tagMappingData || isSaving}
-                                sx={{ whiteSpace: "nowrap", }}
-                            >
-                                {t("common.save")}
-                            </Button>
-
                             <Box sx={{
                                 display: "flex",
                                 alignItems: "center",
@@ -290,6 +251,7 @@ export const DataCleaningPage = () => {
                             globalMapping={tagMappingData?.global_mapping}
                             tags={tagMappingData?.available_tags}
                             onMappingChange={handleEnvironmentAndLoadParametersMappingChange}
+                            disabled={isSaving}
                         />
                     </Box>
                 </Collapse>
@@ -324,13 +286,11 @@ export const DataCleaningPage = () => {
                         <Typography sx={{ fontSize: 14, fontWeight: 700, color: "text.primary", lineHeight: 1, cursor: "pointer" }}>
                             {t("dataCleaning.chiller_sensor_mapping_and_boundary_conditions.title")}
                         </Typography>
-                        <InstructionInfo title={t("instruction_info.auto_save")} size={16} padding={0} />
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Typography sx={{ fontSize: 14, color: "grey.300", lineHeight: 1 }}>
-                            {!isLoading("ChillerMapping") && error && t("dataCleaning.error")}
-                            {isLoading("ChillerMapping") && autoSavingIndicator}
+                        <Typography sx={{ fontSize: 14, color: "error.main", lineHeight: 1 }}>
+                            {changedSections.has("chiller") && t("dataCleaning.remember_to_save")}
                         </Typography>
                         {isSectionOpen.chillerSensorMappingAndBoundaryConditions ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>
@@ -361,11 +321,17 @@ export const DataCleaningPage = () => {
                                             mapping.equipment_name === equipmentName ? { ...mapping, ...changes } : mapping),
                                     }
                                     : previous);
+                                markChanged("chiller");
                             }}
-                            onLoading={(loading) => {
-                                loading ? startLoading("ChillerMapping") : stopLoading("ChillerMapping");
+                            percentageDrafts={percentageDrafts}
+                            onPercentageChange={(equipmentName, field, value) => {
+                                setPercentageDrafts((previous) => ({
+                                    ...previous,
+                                    [equipmentName]: { ...previous[equipmentName], [field]: value },
+                                }));
+                                markChanged("chiller");
                             }}
-                            onError={(error) => handleError(error)}
+                            disabled={isSaving}
                         />
                     </Box>
                 </Collapse>
@@ -401,21 +367,11 @@ export const DataCleaningPage = () => {
                         <Typography sx={{ fontSize: 14, fontWeight: 700, color: "text.primary", lineHeight: 1, cursor: "pointer" }}>
                             {t("dataCleaning.equipment_power_parameters.title")}
                         </Typography>
-                        <InstructionInfo title={t("instruction_info.auto_save")} size={16} padding={0} />
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Typography
-                            role={!isLoading("EquipmentPowerParameters") && equipmentPowerSaveError ? "alert" : undefined}
-                            sx={{
-                                fontSize: 14,
-                                color: !isLoading("EquipmentPowerParameters") && equipmentPowerSaveError ? "error.main" : "grey.300",
-                                lineHeight: 1,
-                            }}
-                        >
-                            {isLoading("EquipmentPowerParameters")
-                                ? autoSavingIndicator
-                                : equipmentPowerSaveError && t("dataCleaning.error")}
+                        <Typography sx={{ fontSize: 14, color: "error.main", lineHeight: 1 }}>
+                            {changedSections.has("power") && t("dataCleaning.remember_to_save")}
                         </Typography>
                         {isSectionOpen.equipmentPowerParameters ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>
@@ -438,7 +394,7 @@ export const DataCleaningPage = () => {
                         <EquipmentPowerParametersSection
                             pumpMappings={tagMappingData ? getPumpMappings(tagMappingData) : undefined}
                             tags={tagMappingData?.available_tags ?? []}
-                            onMappingsChange={(pumpMappings, category, cellId) => {
+                            onMappingsChange={(pumpMappings, category) => {
                                 setTagMappingData((previous) => previous
                                     ? {
                                         ...previous,
@@ -446,22 +402,9 @@ export const DataCleaningPage = () => {
                                         pump_mappings: { ...getPumpMappings(previous), [category]: pumpMappings[category] },
                                     }
                                     : previous);
-                                setFailedPowerCells((previous) => previous.filter((failedCell) => failedCell !== cellId));
-                                setContentChangedForSection("equipmentPowerParameters", true);
+                                markChanged("power");
                             }}
-                            onLoading={(loading) => {
-                                if (loading) startLoading("EquipmentPowerParameters");
-                                else stopLoading("EquipmentPowerParameters");
-                            }}
-                            onSaveError={(error, cellId) => {
-                                setFailedPowerCells((previous) =>
-                                    previous.includes(cellId) ? previous : [...previous, cellId]);
-                                const message = t("dataCleaning.error");
-                                const detail = error instanceof Error ? error.message : "";
-                                showToast(detail && detail !== message ? `${message}: ${detail}` : message, "error");
-                            }}
-                            failedCells={failedPowerCells}
-                            loading={isLoading("EquipmentPowerParameters")}
+                            disabled={isSaving}
                         />
                     </Box>
                 </Collapse>
@@ -496,14 +439,13 @@ export const DataCleaningPage = () => {
                         <Typography sx={{ fontSize: 14, fontWeight: 700, color: "text.primary", lineHeight: 1, cursor: "pointer" }}>
                             {t("dataCleaning.load_side_sensor_mapping.title")}
                         </Typography>
-                        <InstructionInfo title={t("instruction_info.auto_save")} size={16} padding={0} />
                     </Box>
 
 
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Typography sx={{ fontSize: 14, color: "grey.300", lineHeight: 1 }}>
-                            {isLoading("LoadMapping") && autoSavingIndicator}
+                        <Typography sx={{ fontSize: 14, color: "error.main", lineHeight: 1 }}>
+                            {changedSections.has("load") && t("dataCleaning.remember_to_save")}
                         </Typography>
                         {isSectionOpen.loadSideSensorMapping ? <ExpandLessIcon sx={{ fontSize: 20, cursor: "pointer" }} /> : <ExpandMoreIcon sx={{ fontSize: 20, cursor: "pointer" }} />}
                     </Box>
@@ -534,11 +476,9 @@ export const DataCleaningPage = () => {
                                             mapping.load_name === loadName ? { ...mapping, ...changes } : mapping),
                                     }
                                     : previous);
+                                markChanged("load");
                             }}
-                            onLoading={(loading) => {
-                                loading ? startLoading("LoadMapping") : stopLoading("LoadMapping");
-                            }}
-                            onError={handleError}
+                            disabled={isSaving}
                         />
                     </Box>
                 </Collapse>

@@ -18,8 +18,8 @@ export const uiTextsKeys = {
 }
 
 export const equipmentDataKeys = {
-    unit: (unit_category: string) =>
-        ["unit", unit_category] as const,
+    unit: (projectId: string) =>
+        ["project", projectId, "unit"] as const,
 }
 
 export const projectKeys = {

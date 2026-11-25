@@ -56,6 +56,7 @@ const EquipmentListPage = () => {
         setCategories(categoryData);
     };
 
+
     const getEquipmentData = async (categoryValue: string) => {
         startLoading();
         try {
@@ -123,6 +124,7 @@ const EquipmentListPage = () => {
                             design_wet_bulb_temp: (equipment.specs.design_temp_out - newApproachTemp),
                         }
                     });
+                    // 
                 } catch (error) {
                     console.error("Failed to update equipment temp:", error);
                     errors.push(error);
@@ -177,7 +179,11 @@ const EquipmentListPage = () => {
 
 
     useEffect(() => {
-        getEquipmentData(selectedCategory);
+        void getEquipmentData(selectedCategory);
+
+        if (selectedCategory === "5") {
+            void getApproachTemp();
+        }
     }, [selectedCategory]);
 
     // useEffect(() => {

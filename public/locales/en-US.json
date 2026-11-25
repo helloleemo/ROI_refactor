@@ -496,10 +496,12 @@
             "sys_design_rt": "System Design Capacity (RT)",
             "sys_design_kw": "System Design Power (kW)",
             "validation_error": "Enter a valid positive value for each numeric field.",
+            "apply": "Apply",
             "saved": "Settings saved successfully",
             "save_error": "Unable to save settings. Please try again."
         },
         "error": "Unable to save, please try again later",
+        "saved": "Data cleaning settings saved",
         "environment_and_load_parameters": {
             "title": "Environment and Load Parameters Mapping",
             "col_chw_in": "CHW Return Temperature (Inlet) Tag",
@@ -550,7 +552,7 @@
             }
         },
         "file_change_notice": "File change requires re-setting data mapping",
-        "remember_to_save": "Please remember to save"
+        "remember_to_save": "Please remember to click save above"
     },
     "mAndVBaseline": {
         "title": "M&V Baseline",
@@ -635,6 +637,8 @@
         "no_data": "-",
         "calculated_at": "Calculated At",
         "data_quality": "Data Quality",
+        "filter_bounds": "RT upper {{rtUpper}} | kW upper {{kwUpper}} | IQR {{iqr}}",
+        "iqr_not_applied": "Not applied",
         "no_valid_data": "No Valid Data",
         "system_kpis": "System Performance Indicators",
         "energy_breakdown": "Equipment Energy Breakdown",

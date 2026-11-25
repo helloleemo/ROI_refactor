@@ -1,33 +1,27 @@
 
 import { equipmentDataKeys } from "@/api/queryKeys";
 import { evalSettingService } from "@/api/services/evelSetting";
-import type EvalSetting from "@/api/types/evalSetting";
-import { useState, useEffect } from "react";
+import { useProject } from "@/contexts/ProjectContext";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 
 export function useEquipmentParams() {
+    const { currentProject } = useProject();
+    const projectId = currentProject ? String(currentProject.id) : "";
 
-    const [units, setUnits] = useState<EvalSetting>()
-
-    const getUnits = async () => {
-        try {
-            const unitsData = await evalSettingService.getEvalSetting();
-            setUnits(unitsData);
-        }
-        catch (error) {
-            console.error("Failed to get units:", error);
-        }
-    }
+    const query = useQuery({
+        queryKey: equipmentDataKeys.unit(projectId),
+        queryFn: ({ signal }) => evalSettingService.getEvalSetting(signal, projectId),
+        enabled: Boolean(projectId),
+        staleTime: 30 * 60 * 1000,
+    });
 
     useEffect(() => {
-        getUnits();
-    }, []);
+        if (query.error) {
+            console.error("Failed to get units:", query.error);
+        }
+    }, [query.error]);
 
-
-
-    const unitQueryKey = equipmentDataKeys.unit
-    const unitQueryFn = () => evalSettingService.getEvalSetting();
-
-
-    return { units, unitQueryKey, unitQueryFn };
+    return { units: query.data };
 }

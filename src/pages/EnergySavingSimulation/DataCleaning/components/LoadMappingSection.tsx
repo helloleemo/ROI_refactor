@@ -3,15 +3,14 @@ import { DataGrid, type GridColDef, useGridApiRef } from "@mui/x-data-grid";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import DataGridNoRowsOverlay from "@/components/DataGridNoRowsOverlay";
+import { showToast } from "@/components/ToasterCustom";
 import type { LoadMapping } from "@/api/types/tagMapping";
-import { tagMappingService } from "@/api/services/tagMapping";
 
 interface LoadMappingSectionProps {
     loadMappings: LoadMapping[];
     tags: string[];
     onMappingChange: (loadName: string, changes: Partial<LoadMapping>) => void;
-    onLoading: (loading: boolean) => void;
-    onError: (error: Error) => void;
+    disabled: boolean;
 }
 
 type LoadMappingRow = LoadMapping & { id: number };
@@ -19,7 +18,7 @@ type LoadTagField = "st_tag" | "rt_tag" | "flow_tag" | "dp_tag";
 
 const tagFields: LoadTagField[] = ["st_tag", "rt_tag", "flow_tag", "dp_tag"];
 
-const LoadMappingSection = ({ loadMappings, tags, onMappingChange, onLoading, onError }: LoadMappingSectionProps) => {
+const LoadMappingSection = ({ loadMappings, tags, onMappingChange, disabled }: LoadMappingSectionProps) => {
     const { t } = useTranslation();
     const apiRef = useGridApiRef();
     const [openTagCell, setOpenTagCell] = useState<string | null>(null);
@@ -29,22 +28,12 @@ const LoadMappingSection = ({ loadMappings, tags, onMappingChange, onLoading, on
     );
 
     const handleTagChange = async (row: LoadMappingRow, field: LoadTagField, value: string) => {
-        await apiRef.current?.setEditCellValue({ id: row.id, field, value });
-        onLoading(true);
-        try {
-            await tagMappingService.patchCell({
-                category: "load",
-                target_id: row.load_name,
-                field,
-                value,
-            });
-            apiRef.current?.stopCellEditMode({ id: row.id, field });
-            onMappingChange(row.load_name, { [field]: value });
-        } catch (error) {
-            onError(error instanceof Error ? error : new Error("Unable to save load mapping"));
-        } finally {
-            onLoading(false);
+        const gridApi = apiRef.current;
+        if (gridApi?.getCellMode(row.id, field) === "edit") {
+            await gridApi.setEditCellValue({ id: row.id, field, value });
+            gridApi.stopCellEditMode({ id: row.id, field });
         }
+        onMappingChange(row.load_name, { [field]: value });
     };
 
     const columns = useMemo<GridColDef<LoadMappingRow>[]>(() => [
@@ -69,13 +58,15 @@ const LoadMappingSection = ({ loadMappings, tags, onMappingChange, onLoading, on
                     autoFocus
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     open={openTagCell === `${params.id}:${field}`}
                     onOpen={() => setOpenTagCell(`${params.id}:${field}`)}
                     onClose={() => setOpenTagCell(null)}
                     value={params.value ?? ""}
                     onChange={(event) => {
                         setOpenTagCell(null);
-                        void handleTagChange(params.row, field, event.target.value);
+                        void handleTagChange(params.row, field, event.target.value)
+                            .catch((error: unknown) => showToast(error instanceof Error ? error.message : t("dataCleaning.error"), "error"));
                     }}
                     sx={{ cursor: "pointer" }}
                 >
@@ -104,7 +95,7 @@ const LoadMappingSection = ({ loadMappings, tags, onMappingChange, onLoading, on
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row.id}
-                isCellEditable={(params) => params.field !== "load_name"}
+                isCellEditable={(params) => !disabled && params.field !== "load_name"}
                 onCellClick={(params) => {
                     const gridApi = apiRef.current;
                     if (params.isEditable && gridApi?.getCellMode(params.id, params.field) === "view") {

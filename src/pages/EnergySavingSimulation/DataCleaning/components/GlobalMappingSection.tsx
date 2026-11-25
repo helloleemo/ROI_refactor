@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 interface GlobalMappingSectionProps {
     globalMapping?: GlobalMappingType;
     tags?: string[];
+    disabled?: boolean;
     onMappingChange: (key: keyof GlobalMappingType, tag: string) => void;
 }
 
@@ -13,6 +14,7 @@ interface GlobalMappingSectionProps {
 const GlobalMappingSection = ({
     globalMapping,
     tags = [],
+    disabled = false,
     onMappingChange,
 }: GlobalMappingSectionProps) => {
 
@@ -27,6 +29,7 @@ const GlobalMappingSection = ({
                     </Box>
                     <FormControl fullWidth size="small">
                         <Select
+                            disabled={disabled}
                             value={tags.includes(value) ? value : ""}
                             onChange={(event) => onMappingChange(key as keyof GlobalMappingType, event.target.value)}
                             displayEmpty

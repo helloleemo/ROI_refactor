@@ -26,7 +26,7 @@ function AppRoot() {
   const [mode, setMode] = useState<PaletteMode>("light")
 
   // tanstack
-  const queryClient = new QueryClient()
+  const [queryClient] = useState(() => new QueryClient());
 
 
   useEffect(() => {

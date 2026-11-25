@@ -5,9 +5,11 @@ import type EvalSetting from "@/api/types/evalSetting";
 
 
 export const evalSettingService = {
-    getEvalSetting: async () => {
+    getEvalSetting: async (signal?: AbortSignal, projectId?: string) => {
         return GET<EvalSetting>({
-            endpoint: API_ENDPOINTS.UNIT_SETTINGS.EVAL_SETTINGS
+            endpoint: API_ENDPOINTS.UNIT_SETTINGS.EVAL_SETTINGS,
+            signal,
+            projectId,
         });
     },
     saveEvalSetting: async (body: UpdateAvailableUnits) => {

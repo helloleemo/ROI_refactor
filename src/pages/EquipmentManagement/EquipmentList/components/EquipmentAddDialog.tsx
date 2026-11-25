@@ -124,7 +124,13 @@ const EquipmentAddDialog = ({
         const hasMissingRequiredField = category?.fields.some((field) =>
             isRequiredFieldEmpty(field, specs[field.key], specs.iplv_nplv_mode),
         );
-        if (!category || !equipmentName.trim() || hasMissingRequiredField || submitting) return;
+        if (
+            !open ||
+            !category ||
+            !equipmentName.trim() ||
+            hasMissingRequiredField ||
+            submitting
+        ) return;
 
         try {
             setSubmitting(true);
@@ -441,6 +447,7 @@ const EquipmentAddDialog = ({
                     variant="contained"
                     onClick={handleSubmit}
                     disabled={
+                        !open ||
                         submitting ||
                         !category ||
                         !equipmentName.trim() ||

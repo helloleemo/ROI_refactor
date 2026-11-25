@@ -1,16 +1,21 @@
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@mui/material";
 import { DataGrid, type GridColDef, type GridPaginationModel } from "@mui/x-data-grid";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { tagMappingService } from "@/api/services/tagMapping";
-import type { CleaningLogsResponse } from "@/api/types/tagMapping";
+import type { CleaningLogsResponse, DataQuality } from "@/api/types/tagMapping";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useProject } from "@/contexts/ProjectContext";
 
 type CleaningLogRow = CleaningLogsResponse["data"][number] & { id: number };
 
-const CleaningLogsDialog = ({ onClose }: { onClose: () => void }) => {
+interface CleaningLogsDialogProps {
+    onClose: () => void;
+    filterBounds?: DataQuality["filter_bounds"];
+}
+
+const CleaningLogsDialog = ({ onClose, filterBounds }: CleaningLogsDialogProps) => {
     const { t, i18n } = useTranslation();
     const { locale } = useLanguage();
     const { currentProject } = useProject();
@@ -48,7 +53,20 @@ const CleaningLogsDialog = ({ onClose }: { onClose: () => void }) => {
 
     return (
         <Dialog open onClose={onClose} maxWidth="lg" fullWidth aria-labelledby={titleId}>
-            <DialogTitle id={titleId}>{text("title")}</DialogTitle>
+            <DialogTitle sx={{ display: "flex", alignItems: "baseline", gap: 1.5, flexWrap: "wrap" }}>
+                <Box component="span" id={titleId}>{text("title")}</Box>
+                {filterBounds && (
+                    <Typography component="span" sx={{ fontSize: 12, color: "text.secondary" }}>
+                        {t("data_quality_and_steady_state_report.filter_bounds", {
+                            rtUpper: formatNumber(filterBounds.rt_upper),
+                            kwUpper: formatNumber(filterBounds.kw_upper),
+                            iqr: filterBounds.iqr_applied
+                                ? `${formatNumber(filterBounds.iqr_lower)} – ${formatNumber(filterBounds.iqr_upper)}`
+                                : t("data_quality_and_steady_state_report.iqr_not_applied"),
+                        })}
+                    </Typography>
+                )}
+            </DialogTitle>
             <DialogContent dividers>
                 {isError && (
                     <Alert
@@ -75,12 +93,10 @@ const CleaningLogsDialog = ({ onClose }: { onClose: () => void }) => {
                             disableColumnSorting
                             localeText={{
                                 noRowsLabel: text("empty"),
-                                MuiTablePagination: {
-                                    labelRowsPerPage: text("rows_per_page"),
-                                    labelDisplayedRows: ({ from, to, count }) => count === -1
-                                        ? t("data_quality_and_steady_state_report.cleaning_logs.displayed_rows_unknown", { from, to })
-                                        : t("data_quality_and_steady_state_report.cleaning_logs.displayed_rows", { from, to, count }),
-                                },
+                                paginationRowsPerPage: text("rows_per_page"),
+                                paginationDisplayedRows: ({ from, to, count }) => count === -1
+                                    ? t("data_quality_and_steady_state_report.cleaning_logs.displayed_rows_unknown", { from, to })
+                                    : t("data_quality_and_steady_state_report.cleaning_logs.displayed_rows", { from, to, count }),
                             }}
                         />
                     </Box>

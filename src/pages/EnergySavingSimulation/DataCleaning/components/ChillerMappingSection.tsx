@@ -1,30 +1,31 @@
-import { Box, MenuItem, Select, Typography } from "@mui/material";
+import { Box, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { DataGrid, type GridColDef, useGridApiRef } from "@mui/x-data-grid";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import DataGridNoRowsOverlay from "@/components/DataGridNoRowsOverlay";
 import { showToast } from "@/components/ToasterCustom";
 import type { ChillerMapping } from "@/api/types/tagMapping";
-import { tagMappingService } from "@/api/services/tagMapping";
+import type { PercentageDrafts, PercentageField } from "../draft";
 
 interface ChillerMappingSectionProps {
     chillerMappings: ChillerMapping[];
     tags: string[];
     onMappingChange: (equipmentName: string, changes: Partial<ChillerMapping>) => void;
-    onLoading: (loading: boolean) => void;
-    onError: (error: Error) => void;
+    percentageDrafts: PercentageDrafts;
+    onPercentageChange: (equipmentName: string, field: PercentageField, value: string) => void;
+    disabled: boolean;
 }
 
 type ChillerMappingRow = ChillerMapping & { id: number };
 
 const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
-    onLoading, onError }: ChillerMappingSectionProps) => {
+    percentageDrafts, onPercentageChange, disabled }: ChillerMappingSectionProps) => {
 
     // console.log("chillerMappings", chillerMappings)
     // console.log("tags", tags);
 
     const tagFields = chillerMappings[0] ? Object.keys(chillerMappings[0]).filter(key => key.endsWith("_tag")) as (keyof ChillerMapping)[] : [];
-    const percentageFields = chillerMappings[0] ? Object.keys(chillerMappings[0]).filter(key => key.endsWith("_pct")) as (keyof ChillerMapping)[] : [];
+    const percentageFields: PercentageField[] = ["min_chw_flow_pct", "min_cw_flow_pct"];
 
     const { t } = useTranslation();
     const apiRef = useGridApiRef();
@@ -36,27 +37,12 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
 
 
     const handleTagChange = async (name: string, id: number, field: typeof tagFields[number], value: string) => {
-        await apiRef.current?.setEditCellValue({ id, field, value });
-        // onLoading(true);
-        onLoading(true);
-        try {
-            await handleSaveChillerMappings(name, field, value);
-            apiRef.current?.stopCellEditMode({ id, field });
-            onMappingChange(name, { [field]: value });
-        } catch (error) {
-            onError(error as Error);
-        } finally {
-            onLoading(false);
+        const gridApi = apiRef.current;
+        if (gridApi?.getCellMode(id, field) === "edit") {
+            await gridApi.setEditCellValue({ id, field, value });
+            gridApi.stopCellEditMode({ id, field });
         }
-    };
-
-    const handleSaveChillerMappings = async (target_id: string, field: string, value: string) => {
-        await tagMappingService.patchCell({
-            category: "chiller",
-            target_id: target_id,
-            field: field,
-            value: value
-        });
+        onMappingChange(name, { [field]: value });
     };
 
     const columns = useMemo<GridColDef<ChillerMappingRow>[]>(() => [
@@ -89,6 +75,7 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
                     autoFocus
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     open={openTagCell === `${params.id}:${field}`}
                     onOpen={() => setOpenTagCell(`${params.id}:${field}`)}
                     onClose={() => setOpenTagCell(null)}
@@ -96,7 +83,7 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
                     onChange={(event) => {
                         setOpenTagCell(null);
                         void handleTagChange(params.row.equipment_name, params.id as number, field, event.target.value)
-                            .catch((error: Error) => showToast(error.message, "error"));
+                            .catch((error: unknown) => showToast(error instanceof Error ? error.message : t("dataCleaning.error"), "error"));
                     }}
                     sx={{
                         cursor: "pointer",
@@ -128,12 +115,21 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
             headerName: t(`dataCleaning.chiller_sensor_mapping_and_boundary_conditions.columns.${field}`),
             type: "number",
             width: 170,
-            editable: true,
             sortable: false,
             disableColumnMenu: true,
-
+            renderCell: ({ row }) => (
+                <TextField
+                    type="number"
+                    size="small"
+                    fullWidth
+                    disabled={disabled}
+                    value={percentageDrafts[row.equipment_name]?.[field] ?? row[field]}
+                    onChange={(event) => onPercentageChange(row.equipment_name, field, event.target.value)}
+                    slotProps={{ htmlInput: { "aria-label": `${row.equipment_name} ${t(`dataCleaning.chiller_sensor_mapping_and_boundary_conditions.columns.${field}`)}` } }}
+                />
+            ),
         })),
-    ], [t, tags, openTagCell, chillerMappings, onMappingChange]);
+    ], [t, tags, openTagCell, chillerMappings, onMappingChange, percentageDrafts, onPercentageChange, disabled]);
 
     return (
         <Box sx={{ width: "100%", minWidth: 0, minHeight: 0 }}>
@@ -142,7 +138,7 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
                 rows={rows}
                 columns={columns}
                 getRowId={(row) => row.id}
-                isCellEditable={(params) => params.field !== "equipment_name"}
+                isCellEditable={(params) => !disabled && params.field !== "equipment_name"}
                 onCellClick={(params) => {
                     const gridApi = apiRef.current;
                     if (params.isEditable && gridApi?.getCellMode(params.id, params.field) === "view") {
@@ -151,24 +147,6 @@ const ChillerMappingSection = ({ chillerMappings, tags, onMappingChange,
                         gridApi.startCellEditMode({ id: params.id, field: params.field });
                     }
                 }}
-                processRowUpdate={async (updatedRow, originalRow) => {
-                    const updatedMapping = updatedRow;
-                    const validPercentages = percentageFields.every((field) => {
-                        const value = updatedMapping[field];
-                        return Number.isFinite(value);
-                    });
-                    if (!validPercentages) throw new Error(t("MappingDiagram.invalid-number"));
-
-                    const changedPercentageFields = percentageFields.filter((field) =>
-                        updatedMapping[field] !== originalRow[field],
-                    );
-                    for (const field of changedPercentageFields) {
-                        await handleSaveChillerMappings(updatedMapping.equipment_name, field, String(updatedMapping[field]));
-                        onMappingChange(updatedMapping.equipment_name, { [field]: updatedMapping[field] });
-                    }
-                    return updatedRow;
-                }}
-                onProcessRowUpdateError={(error: Error) => showToast(error.message, "error")}
                 slots={{ noRowsOverlay: DataGridNoRowsOverlay }}
                 hideFooter
                 disableRowSelectionOnClick

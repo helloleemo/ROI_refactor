@@ -496,10 +496,12 @@
             "sys_design_rt": "系統設計冷凍噸（RT）",
             "sys_design_kw": "系統設計功率（kW）",
             "validation_error": "請為所有數值欄位輸入有效的正數。",
+            "apply": "套用",
             "saved": "設定已成功儲存",
             "save_error": "設定儲存失敗，請稍後再試。"
         },
         "error": "無法儲存請稍後再試",
+        "saved": "資料清洗設定已儲存",
         "environment_and_load_parameters": {
             "title": "環境與負載參數對應",
             "col_chw_in": "冰水回水溫度 (進水) Tag",
@@ -550,7 +552,7 @@
             }
         },
         "file_change_notice": "檔案變更後須重新設定資料Mapping",
-        "remember_to_save": "請記得儲存"
+        "remember_to_save": "請記得按上方儲存"
     },
     "mAndVBaseline": {
         "title": "M&V 基準線",
@@ -635,6 +637,8 @@
         "no_data": "-",
         "calculated_at": "計算時間",
         "data_quality": "資料品質",
+        "filter_bounds": "RT 上限 {{rtUpper}}｜kW 上限 {{kwUpper}}｜IQR {{iqr}}",
+        "iqr_not_applied": "未套用",
         "no_valid_data": "無有效資料",
         "system_kpis": "系統績效指標",
         "energy_breakdown": "設備耗能明細",
