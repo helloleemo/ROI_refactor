@@ -17,10 +17,20 @@ export const simulationDiagnosticsService = {
             body: body
         })
     },
+    getModuleA: async () => {
+        return GET<SimulationModuleResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.GET_MODULE_A
+        })
+    },
     moduleB: async (body: SimulationModuleBRequest) => {
         return POST<SimulationModuleBResponse>({
             endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.MODULE_B,
             body: body
+        })
+    },
+    getModuleB: async () => {
+        return GET<SimulationModuleBResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.GET_MODULE_B
         })
     },
     moduleC: async (body: SimulationModuleCRequest) => {
@@ -29,11 +39,21 @@ export const simulationDiagnosticsService = {
             body: body
         })
     },
+    getModuleC: async () => {
+        return GET<SimulationModuleCResponse>({
+            endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.GET_MODULE_C
+        })
+    },
     moduleD: async () => {
         return GET<SimulationModuleDResponse>({
             endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.MODULE_D
         })
     },
+    // getModuleD: async () => {
+    //     return GET<SimulationModuleDResponse>({
+    //         endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.GET_MODULE_D
+    //     })
+    // },
     fullPlant: async () => {
         return POST<FullPlantResponse>({
             endpoint: API_ENDPOINTS.SIMULATION_AND_DIAGNOSTICS.FULL_PLANT

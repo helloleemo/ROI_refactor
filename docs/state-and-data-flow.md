@@ -83,6 +83,14 @@ API base URL 由 `window.__APP_CONFIG__.API_BASE_URL` 提供，未設定時預�
 
 少數 hook 使用 `useQuery`，並指定 `queryKey` 與 `queryFn`。已見到的使用位置為 `src/hooks/useProject.tsx` 與 `src/hooks/useUiTextsNested.tsx`。注意：`src/hooks/useProject.tsx` 匯出的 `useProject` 是 React Query hook；應用中同名的 `useProject` 也由 `src/contexts/ProjectContext.tsx` 匯出，使用時需依 import 路徑辨認其資料來源。
 
+設備列表的 `useEquipmentParams()` 使用目前專案讀取完整 `eval-setting`，不需要傳入單位類別。Query key 為 `["project", projectId, "unit"]`，`staleTime` 為 30 分鐘；專案尚未確定時不發出請求，切換專案時使用各自的快取與明確的專案 header。
+
+## 範例：資料清洗統一儲存
+
+[`DataCleaningPage.tsx`](../src/pages/EnergySavingSimulation/DataCleaning/DataCleaningPage.tsx) 首次載入 Tag Mapping 後，在頁面 state 保存編輯草稿。環境、冰機、設備電力與負載端修改不會逐格發出 API 請求；實體單位與系統邊界視窗的「套用」也只更新頁面草稿，「取消」則捨棄視窗內修改。
+
+使用者完成編輯後，點上方「儲存」才透過 `tagMappingService.update()` 發出一個 PUT，包含 `upload_id` 與所有修改區塊。冰機百分比在送出前驗證並轉成數值，冷卻水塔保留完整 `power_tags` 陣列與清除值 `null`。送出期間禁止再次編輯與重複送出；成功後更新伺服器資料並清除草稿，失敗則提示錯誤並保留草稿供重試。尚未儲存的草稿不會跨頁面重新掛載或重新整理保留。
+
 ## 範例：資料品質與穩態報表
 
 以 [`DataQualityAndSteadyStateReportPage.tsx`](../src/pages/EnergySavingSimulation/DataQualityAndSteadyStateReport/DataQualityAndSteadyStateReportPage.tsx) 為例：

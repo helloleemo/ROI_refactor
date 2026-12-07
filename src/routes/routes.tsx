@@ -1,22 +1,22 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Box, Typography } from "@mui/material";
-import { ProjectCsvPage } from "../pages/EnergySavingSimulation/ProjectCsv/ProjectCsvPage";
+// import { ProjectCsvPage } from "../pages/EnergySavingSimulation/ProjectCsv/ProjectCsvPage";
 import PATHS from "./paths"
 import Index from "../pages/Index"
-import ModelManagement from "@/pages/Models/ModelManagement"
-import CsvList from "@/pages/Models/CsvList"
-import OptimizationListPage from "@/pages/Optimization/OptmizationStrategiesList/OptimizationListPage";
-import LanguageSettings from "@/pages/LanguageSettings/LanguageSettings";
+// import ModelManagement from "@/pages/Models/ModelManagement"
+// import CsvList from "@/pages/Models/CsvList"
+// import OptimizationListPage from "@/pages/Optimization/OptmizationStrategiesList/OptimizationListPage";
+// import LanguageSettings from "@/pages/LanguageSettings/LanguageSettings";
 import NoSidebarLayout from "@/components/layout/NoSidebarLayout";
-import MAndVBaseLinePage from "../pages/EnergySavingSimulation/MAndVBaseLine/MAndVBaseLinePage";
+// import MAndVBaseLinePage from "../pages/EnergySavingSimulation/MAndVBaseLine/MAndVBaseLinePage";
 
 // 設備管理
-import EquipmentListPage from "@/pages/EquipmentManagement/EquipmentList/EquipmentListPage";
-import MappingDiagramPage from "@/pages/EquipmentManagement/MappingDiagram/MappingDiagramPage";
-import ProjectSettingsPage from "@/pages/overview/ProjectSettings/ProjectSettingsPage";
-import { DataCleaningPage } from "@/pages/EnergySavingSimulation/DataCleaning/DataCleaningPage";
-import DataQualityAndSteadyStateReportPage from "@/pages/EnergySavingSimulation/DataQualityAndSteadyStateReport/DataQualityAndSteadyStateReportPage";
-import { SimulationResultReportPage } from "@/pages/EnergySavingSimulation/SimulationResultReport/SimulationResultReportPage";
+// import EquipmentListPage from "@/pages/EquipmentManagement/EquipmentList/EquipmentListPage";
+// import MappingDiagramPage from "@/pages/EquipmentManagement/MappingDiagram/MappingDiagramPage";
+// import ProjectSettingsPage from "@/pages/overview/ProjectSettings/ProjectSettingsPage";
+// import { DataCleaningPage } from "@/pages/EnergySavingSimulation/DataCleaning/DataCleaningPage";
+// import DataQualityAndSteadyStateReportPage from "@/pages/EnergySavingSimulation/DataQualityAndSteadyStateReport/DataQualityAndSteadyStateReportPage";
+// import { SimulationResultReportPage } from "@/pages/EnergySavingSimulation/SimulationResultReport/SimulationResultReportPage";
 
 const PlaceholderPage = ({ title }: { title: string }) => (
   <Box sx={{ p: 3 }}>
@@ -41,18 +41,29 @@ export const router = createBrowserRouter([
       // },
       {
         path: `${PATHS.overview}/${PATHS.projectSettings}`,
-        element: <ProjectSettingsPage />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/overview/ProjectSettings/ProjectSettingsPage");
+          return { Component };
+        },
       },
 
       // 設備管理
       {
         path: `${PATHS.equipmentManagement}/${PATHS.equipmentList}`,
-        element: <EquipmentListPage />
+        lazy: async () => {
+          const { default: Component } = await import(
+            "@/pages/EquipmentManagement/EquipmentList/EquipmentListPage"
+          );
 
+          return { Component };
+        },
       },
       {
         path: `${PATHS.equipmentManagement}/${PATHS.mapping}`,
-        element: <MappingDiagramPage />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/EquipmentManagement/MappingDiagram/MappingDiagramPage");
+          return { Component };
+        },
       },
 
       // 節能模擬
@@ -62,33 +73,54 @@ export const router = createBrowserRouter([
       },
       {
         path: `${PATHS.energySavingOverview}/${PATHS.projectCsv}`,
-        element: <ProjectCsvPage />
+        lazy: async () => {
+          const { ProjectCsvPage } = await import("../pages/EnergySavingSimulation/ProjectCsv/ProjectCsvPage");
+          return { Component: ProjectCsvPage };
+        },
       },
       {
         path: `${PATHS.energySavingOverview}/${PATHS.dataCleaning}`,
-        element: <DataCleaningPage />
+        lazy: async () => {
+          const { DataCleaningPage } = await import("@/pages/EnergySavingSimulation/DataCleaning/DataCleaningPage");
+          return { Component: DataCleaningPage };
+        },
       },
       {
         path: `${PATHS.energySavingOverview}/${PATHS.dataQualityAndSteadyStateReport}`,
-        element: <DataQualityAndSteadyStateReportPage />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/EnergySavingSimulation/DataQualityAndSteadyStateReport/DataQualityAndSteadyStateReportPage");
+          return { Component };
+        },
       },
       {
         path: `${PATHS.energySavingOverview}/${PATHS.mAndVBaseline}`,
-        element: <MAndVBaseLinePage />
+        lazy: async () => {
+          const { default: Component } = await import("../pages/EnergySavingSimulation/MAndVBaseLine/MAndVBaseLinePage");
+          return { Component };
+        },
       },
       {
         path: `${PATHS.energySavingOverview}/${PATHS.simulationResultReport}`,
-        element: <SimulationResultReportPage />
+        lazy: async () => {
+          const { SimulationResultReportPage } = await import("@/pages/EnergySavingSimulation/SimulationResultReport/SimulationResultReportPage");
+          return { Component: SimulationResultReportPage };
+        },
       },
 
       // 模型管理
       {
         path: `${PATHS.model}/${PATHS.modelList}`,
-        element: <ModelManagement />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/Models/ModelManagement");
+          return { Component };
+        },
       },
       {
         path: `${PATHS.model}/${PATHS.csvList}`,
-        element: <CsvList />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/Models/CsvList");
+          return { Component };
+        },
       },
       {
         path: PATHS.overview,
@@ -98,7 +130,10 @@ export const router = createBrowserRouter([
       // 最佳化策略
       {
         path: `${PATHS.optimization}/${PATHS.optimizationStrategiesList}`,
-        element: <OptimizationListPage />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/Optimization/OptmizationStrategiesList/OptimizationListPage");
+          return { Component };
+        },
       },
       {
         path: `${PATHS.optimization}/${PATHS.addOptimizationStrategies}`,
@@ -112,7 +147,10 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <LanguageSettings />
+        lazy: async () => {
+          const { default: Component } = await import("@/pages/LanguageSettings/LanguageSettings");
+          return { Component };
+        },
       }
     ]
   }

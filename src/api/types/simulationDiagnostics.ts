@@ -37,7 +37,8 @@ export type SimulationModuleBResponse = {
     chiller_saved_kwh: number,
     savings_pct: number,
     chiller_assessment: AssessmentItem[],
-    control_logic: ControlLogicItems
+    control_logic: ControlLogicItems,
+    notes?: string[]
 }
 
 export type SimulationModuleCRequest = {
@@ -68,8 +69,8 @@ export type SimulationModuleResponse = {
     chp_assessment: AssessmentItem[],
     overall_summary: AssessmentItem[],
     control_logic: ControlLogicItems
+    notes?: string[]
 }
-
 export type FullPlantResponse = {
     total_base_kwh: number,
     total_sim_kwh: number,

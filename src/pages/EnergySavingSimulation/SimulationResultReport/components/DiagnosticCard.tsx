@@ -146,9 +146,8 @@ export const DiagnosticCard = ({ diagnostic, openDialog, onViewResult }: Diagnos
                     variant="text"
                     onClick={() => openDialog(diagnostic.module_code)}
                 >{t("simulationResultReport.instruction_info")}</Button>
-                {onViewResult && (
-                    <Button onClick={onViewResult}>{t("simulationResultReport.viewResult")}</Button>
-                )}
+                <Button onClick={onViewResult}>{t("simulationResultReport.viewResult")}</Button>
+
             </Paper>
         </>
     );

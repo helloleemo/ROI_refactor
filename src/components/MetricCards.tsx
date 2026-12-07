@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Card, CardContent, Chip, Skeleton, Typography } from "@mui/material";
+import { Box, Card, CardContent, Skeleton, Typography } from "@mui/material";
 import InstructionInfo from "./InstructionInfo";
 import { cardInfo } from "@/pages/EnergySavingSimulation/MAndVBaseLine/helpers/cardInfo";
 import { useTranslation } from "react-i18next";
@@ -68,9 +68,9 @@ const MetricCards = ({ items, locale, loading = false, startIndex = 0, columns =
         if (key === "avg_kw_rt") {
             return kwRtFormatter.format(value);
         }
-        if (key === "sys_is_enabled") {
+        // if (key === "sys_is_enabled") {
 
-        }
+        // }
 
         return formatter.format(value);
     };

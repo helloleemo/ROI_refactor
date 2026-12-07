@@ -96,7 +96,7 @@ export const SimulationResultReportPage = () => {
         }
     };
 
-    const closeModuleDialog = (moduleCode: string) => {
+    const closeModuleDialog = (moduleCode: any) => {
         setModuleError(null);
         closeDialog(moduleCode);
     };

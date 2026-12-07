@@ -2,6 +2,10 @@
 import { getBearerToken, buildApiUrl, getCurrentProjectId, getCurrentLanguage } from "./helpers";
 import type { GetParams, PostParams, PutParams, DeleteParams, ApiResponse, PatchParams } from "./types";
 
+
+type MutationOptions = { invalidate?: boolean };
+
+
 const formatApiError = (payload: any): string => {
     if (!payload) return "An error occurred";
 
@@ -119,9 +123,9 @@ const subscribeMutationSuccess = (listener: () => void) => {
     };
 }
 
-const handleMutationResponse = async<T>(res: Response) => {
+const handleMutationResponse = async<T>(res: Response, { invalidate = true }: MutationOptions = {}) => {
     const data = await handleResponse<T>(res);
-    mutationSuccessListeners.forEach((listener) => listener());
+    if (invalidate) mutationSuccessListeners.forEach((l) => l());
     return data;
 }
 
@@ -179,7 +183,7 @@ const POST = async<T>({ endpoint, body, query }: PostParams) => {
         body: body ? (isFormDataBody ? body : JSON.stringify(body)) : undefined,
     });
 
-    return handleMutationResponse<T>(response);
+    return handleMutationResponse<T>(response, { invalidate: true });
 }
 
 // PUT

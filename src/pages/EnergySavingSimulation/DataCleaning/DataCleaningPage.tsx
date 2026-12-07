@@ -88,6 +88,36 @@ export const DataCleaningPage = () => {
         }
     };
 
+    const handleApplyDataSettings = async (dataSettings: TagMapping["data_settings"]) => {
+        if (!tagMappingData || savingRef.current) return false;
+
+        try {
+            savingRef.current = true;
+            setIsSaving(true);
+            const savedData = await tagMappingService.update({
+                upload_id: tagMappingData.upload_id,
+                data_settings: dataSettings,
+            });
+            // Only merge data_settings so unsaved edits in other sections are kept.
+            setTagMappingData((previous) => previous
+                ? { ...previous, data_settings: savedData.data_settings ?? dataSettings }
+                : previous);
+            setChangedSections((previous) => {
+                const next = new Set(previous);
+                next.delete("settings");
+                return next;
+            });
+            showToast(t("dataCleaning.saved"), "success");
+            return true;
+        } catch (error) {
+            showToast(error instanceof Error ? error.message : t("dataCleaning.error"), "error");
+            return false;
+        } finally {
+            savingRef.current = false;
+            setIsSaving(false);
+        }
+    };
+
     const getData = async () => {
         try {
             const data = await tagMappingService.get();
@@ -157,10 +187,7 @@ export const DataCleaningPage = () => {
                 open={open.physicalUnitAndBoundary}
                 onClose={() => closeDialog("physicalUnitAndBoundary")}
                 dataSettings={tagMappingData?.data_settings}
-                onApply={(dataSettings) => {
-                    setTagMappingData((previous) => previous ? { ...previous, data_settings: dataSettings } : previous);
-                    markChanged("settings");
-                }}
+                onApply={handleApplyDataSettings}
             />
 
 

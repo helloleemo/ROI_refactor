@@ -136,9 +136,13 @@ export const API_ENDPOINTS = {
     SIMULATION_AND_DIAGNOSTICS: {
         EXPORT_DIAGNOSTICS: "simulation/expert-diagnostics",
         MODULE_A: "simulation/module-a",
+        GET_MODULE_A: "simulation/module-a/result",
         MODULE_B: "simulation/module-b",
+        GET_MODULE_B: "simulation/module-b/result",
         MODULE_C: "simulation/module-c",
+        GET_MODULE_C: "simulation/module-c/result",
         MODULE_D: "simulation/module-d",
+        // GET_MODULE_D: "simulation/module-d/result",
         FULL_PLANT: "simulation/full-plant"
     }
 }
